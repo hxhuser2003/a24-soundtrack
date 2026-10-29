@@ -1,0 +1,201 @@
+{
+  "summary": {
+    "label": "smoke-streamed-playlist",
+    "set": "personas",
+    "date": "2026-10-29T23:25:58.615Z",
+    "provider": "gemini/gemini-3.6-flash",
+    "personasRun": 1,
+    "personasCompleted": 1,
+    "primary": {
+      "hitAt15": 0.6,
+      "recallAt15": 0.47368421052631576,
+      "ndcgAt15": 0.7074206190251765
+    },
+    "diagnostics": {
+      "perSignalHitRate": {
+        "you": {
+          "picks": 1,
+          "hitRate": 0
+        },
+        "theme": {
+          "picks": 6,
+          "hitRate": 0.8333333333333334
+        },
+        "visual": {
+          "picks": 4,
+          "hitRate": 1
+        },
+        "bridge": {
+          "picks": 2,
+          "hitRate": 0
+        },
+        "score": {
+          "picks": 2,
+          "hitRate": 0
+        }
+      },
+      "seedEchoRate": 0.06666666666666667,
+      "artistCoverage": 1,
+      "meanDeezerRank": 504087
+    },
+    "latency": {
+      "turnsMean": 4,
+      "prefetchSecondsMean": 0.976,
+      "firstTurnSecondsMean": 36.784,
+      "laterTurnSecondsMean": 8.348333333333334
+    },
+    "guardrails": {
+      "hallucinatedTotal": 0,
+      "wrongVersionRate": 0,
+      "post2015Share": 1,
+      "maxPerArtist": 1,
+      "maxScorePicks": 2,
+      "secondsP50": 64.482,
+      "secondsP90": 64.482,
+      "modelCallsMean": 5
+    }
+  },
+  "results": [
+    {
+      "id": "s03-rnb-night",
+      "source": "synthetic",
+      "error": null,
+      "picks": [
+        {
+          "title": "Nights",
+          "artist": "Frank Ocean",
+          "signal": "you",
+          "why": "The definitive late-night highway meditation on mid-twenties transition, shifting mid-song just like the midnight mood."
+        },
+        {
+          "title": "Charcoal Baby",
+          "artist": "Blood Orange",
+          "signal": "theme",
+          "why": "Devonté Hynes captures the exact fragile beauty of wearing a tough exterior to guard a gentle heart."
+        },
+        {
+          "title": "PRIDE.",
+          "artist": "Kendrick Lamar",
+          "signal": "theme",
+          "why": "A warped, introspective trip through the friction between ego, pressure, and the desire to be loved."
+        },
+        {
+          "title": "Sunshine (feat. Fousheé)",
+          "artist": "Steve Lacy",
+          "signal": "visual",
+          "why": "Golden hour warmth turned into twilight neon rhythm, tailored for slow rides down humid coastal avenues."
+        },
+        {
+          "title": "Cranes in the Sky",
+          "artist": "Solange",
+          "signal": "theme",
+          "why": "Chamber R&B that speaks to trying to outrun grief and heavy expectations across state lines."
+        },
+        {
+          "title": "Plastic 100°C",
+          "artist": "Sampha",
+          "signal": "theme",
+          "why": "Delicate, high-stakes vulnerability under intense spotlight heat, where holding back isn't an option anymore."
+        },
+        {
+          "title": "Stay Alive",
+          "artist": "Mustafa",
+          "signal": "bridge",
+          "why": "Folk-tinged eulogy for neighborhood brothers, weaving survival and tenderness with quiet acoustic grace."
+        },
+        {
+          "title": "911 / Mr. Lonely (feat. Frank Ocean & Steve Lacy)",
+          "artist": "Tyler, The Creator",
+          "signal": "visual",
+          "why": "A multi-layered late-night SOS masked as a glossy, sun-drenched cruising track."
+        },
+        {
+          "title": "Japanese Denim",
+          "artist": "Daniel Caesar",
+          "signal": "visual",
+          "why": "Unhurried, velvet-smooth soul for two-in-the-morning drives when you're caught in feelings you can't voice."
+        },
+        {
+          "title": "Promises",
+          "artist": "Cleo Sol",
+          "signal": "theme",
+          "why": "Lush, healing gospel-R&B that mirrors the second half of Waves and the quiet grace of Sing Sing."
+        },
+        {
+          "title": "ARE YOU WITH THAT?",
+          "artist": "Vince Staples",
+          "signal": "bridge",
+          "why": "Smooth west coast bounce concealing hyper-local memory, grief, and the armor worn on city streets."
+        },
+        {
+          "title": "Feels Like Summer",
+          "artist": "Childish Gambino",
+          "signal": "visual",
+          "why": "Ambient twilight groove that captures Florida heat, roadside sweat, and subtle looming anxiety."
+        },
+        {
+          "title": "Quarrel",
+          "artist": "Moses Sumney",
+          "signal": "theme",
+          "why": "Sweeping, dramatic art-pop exploring power dynamics, softness, and emotional captivity."
+        },
+        {
+          "title": "Hello Stranger",
+          "artist": "Barbara Lewis",
+          "signal": "score",
+          "why": "The iconic Moonlight needle drop that plays like a slow jukebox confession under neon diner lights."
+        },
+        {
+          "title": "San Francisco (Be Sure to Wear Flowers in Your Hair) (feat. Michael Marshall)",
+          "artist": "Daniel Herskedal",
+          "signal": "score",
+          "why": "Soaring brass and soulful vocals from San Francisco's streets, celebrating home and enduring brotherhood."
+        }
+      ],
+      "metrics": {
+        "hitAt15": 0.6,
+        "recallAt15": 0.47368421052631576,
+        "ndcgAt15": 0.7074206190251765,
+        "perSignal": {
+          "you": {
+            "picks": 1,
+            "hits": 0
+          },
+          "theme": {
+            "picks": 6,
+            "hits": 5
+          },
+          "visual": {
+            "picks": 4,
+            "hits": 4
+          },
+          "bridge": {
+            "picks": 2,
+            "hits": 0
+          },
+          "score": {
+            "picks": 2,
+            "hits": 0
+          }
+        },
+        "seedEchoRate": 0.06666666666666667,
+        "meanDeezerRank": 504087,
+        "hallucinated": 0,
+        "wrongVersionRate": 0,
+        "post2015Share": 1,
+        "maxPerArtist": 1,
+        "scorePicks": 2,
+        "seconds": 64.482,
+        "modelCalls": 5,
+        "picks": 15,
+        "prefetchSeconds": 0.976,
+        "turnSeconds": [
+          36.784,
+          4.064,
+          2.707,
+          18.274
+        ]
+      }
+    }
+  ]
+}

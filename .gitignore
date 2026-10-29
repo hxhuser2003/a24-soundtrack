@@ -1,0 +1,11 @@
+node_modules
+.next
+.env*.local
+next-env.d.ts
+evals/reddit/posts.jsonl
+evals/reddit/*cache*.json
+.cache/
+tsconfig.tsbuildinfo
+.claude/
+__pycache__/
+*.pyc

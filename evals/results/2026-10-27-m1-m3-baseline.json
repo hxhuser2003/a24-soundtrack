@@ -1,0 +1,466 @@
+{
+  "summary": {
+    "label": "m1-m3-baseline",
+    "date": "2026-10-27T15:49:44.339Z",
+    "provider": "gemini/gemini-3-flash-preview",
+    "personasRun": 6,
+    "personasCompleted": 3,
+    "primary": {
+      "hitAt15": 0.4444444444444445,
+      "recallAt15": 0.3508771929824561
+    },
+    "diagnostics": {
+      "perSignalHitRate": {
+        "theme": {
+          "picks": 18,
+          "hitRate": 0.6111111111111112
+        },
+        "visual": {
+          "picks": 12,
+          "hitRate": 0.5
+        },
+        "you": {
+          "picks": 4,
+          "hitRate": 0.25
+        },
+        "score": {
+          "picks": 6,
+          "hitRate": 0
+        },
+        "bridge": {
+          "picks": 5,
+          "hitRate": 0.4
+        }
+      },
+      "seedEchoRate": 0.06666666666666667,
+      "meanDeezerRank": 456797.3333333333
+    },
+    "guardrails": {
+      "hallucinatedTotal": 0,
+      "wrongVersionRate": 0,
+      "post2015Share": 0.7999999999999999,
+      "maxPerArtist": 2,
+      "maxScorePicks": 2,
+      "secondsP50": 41.3,
+      "modelCallsMean": 5.666666666666667
+    }
+  },
+  "results": [
+    {
+      "id": "s01-gothic-folk",
+      "source": "synthetic",
+      "error": null,
+      "picks": [
+        {
+          "title": "Ptolemaea",
+          "artist": "Ethel Cain",
+          "signal": "theme",
+          "why": "A Southern Gothic descent into the same religious terror that haunts Thomasin and Maud."
+        },
+        {
+          "title": "PENNSYLVANIA FURNACE",
+          "artist": "Lingua Ignota",
+          "signal": "theme",
+          "why": "This captures the absolute, terrifying weight of a God who demands everything from you."
+        },
+        {
+          "title": "Morning Star",
+          "artist": "King Woman",
+          "signal": "theme",
+          "why": "For the moment you stop fearing the devil and start walking into the woods."
+        },
+        {
+          "title": "Familiar",
+          "artist": "Agnes Obel",
+          "signal": "visual",
+          "why": "Ethereal and doubling, like a ghost story told in the quiet halls of Camelot."
+        },
+        {
+          "title": "Doodle Let Me Go (Yaller Girls)",
+          "artist": "A. L. Lloyd",
+          "signal": "visual",
+          "why": "A rough, salt-stained relic that brings the salt air of the lighthouse to your room."
+        },
+        {
+          "title": "Marked for Death",
+          "artist": "Emma Ruth Rundle",
+          "signal": "you",
+          "why": "The exact sonic middle ground between your late-night solitude and the films' heavy grief."
+        },
+        {
+          "title": "Exhumed",
+          "artist": "Zola Jesus",
+          "signal": "visual",
+          "why": "Sharp, industrial, and primal; a song for the moments when the walls start to close in."
+        },
+        {
+          "title": "Big God",
+          "artist": "Florence + The Machine",
+          "signal": "theme",
+          "why": "A ritualistic demand to be seen by something larger and more frightening than yourself."
+        },
+        {
+          "title": "All Thoughts Fly",
+          "artist": "Anna von Hausswolff",
+          "signal": "visual",
+          "why": "Massive pipe organs that mirror the architectural dread and mythic scale of Gawain’s journey."
+        },
+        {
+          "title": "White Chalk",
+          "artist": "PJ Harvey",
+          "signal": "theme",
+          "why": "A ghostly, skeletal piano ballad for the isolation of a cabin in the woods."
+        },
+        {
+          "title": "Blome Swete Lilie Flour",
+          "artist": "Daniel Hart",
+          "signal": "score",
+          "why": "A delicate, period-tinged melody from Gawain’s world to ground the folklore."
+        },
+        {
+          "title": "Krigsgaldr",
+          "artist": "Heilung",
+          "signal": "visual",
+          "why": "Primal, percussive chanting that feels like the Hårga ritual starting in your own backyard."
+        },
+        {
+          "title": "The Rip",
+          "artist": "Portishead",
+          "signal": "bridge",
+          "why": "A bridge between 3 a.m. vulnerability and the strange, ticking clock of destiny."
+        },
+        {
+          "title": "Maud's Theme",
+          "artist": "Adam Janota Bzowski",
+          "signal": "score",
+          "why": "The internal hum of a mind spiraling toward a very holy, very dangerous light."
+        },
+        {
+          "title": "Feral Love",
+          "artist": "Chelsea Wolfe",
+          "signal": "you",
+          "why": "Since it’s already under your skin, let it be the anchor for this dark descent."
+        }
+      ],
+      "metrics": {
+        "hitAt15": 0.5333333333333333,
+        "recallAt15": 0.42105263157894735,
+        "perSignal": {
+          "theme": {
+            "picks": 5,
+            "hits": 3
+          },
+          "visual": {
+            "picks": 5,
+            "hits": 4
+          },
+          "you": {
+            "picks": 2,
+            "hits": 1
+          },
+          "score": {
+            "picks": 2,
+            "hits": 0
+          },
+          "bridge": {
+            "picks": 1,
+            "hits": 0
+          }
+        },
+        "seedEchoRate": 0.06666666666666667,
+        "meanDeezerRank": 299166,
+        "hallucinated": 0,
+        "wrongVersionRate": 0,
+        "post2015Share": 0.8,
+        "maxPerArtist": 1,
+        "scorePicks": 2,
+        "seconds": 89.017,
+        "modelCalls": 9,
+        "picks": 15
+      }
+    },
+    {
+      "id": "s02-sad-indie",
+      "source": "synthetic",
+      "error": null,
+      "picks": [
+        {
+          "title": "Scott Street",
+          "artist": "Phoebe Bridgers",
+          "signal": "bridge",
+          "why": "For the 'you' that still lives in your hometown and the 'you' that eventually left."
+        },
+        {
+          "title": "Quiet Eyes",
+          "artist": "Sharon Van Etten",
+          "signal": "score",
+          "why": "A direct echo of 'Past Lives'—the sound of looking at someone and seeing a whole different life."
+        },
+        {
+          "title": "Movies",
+          "artist": "Weyes Blood",
+          "signal": "theme",
+          "why": "Captures that 'Aftersun' feeling: realizing our parents were just people in a film we only saw half of."
+        },
+        {
+          "title": "Seventeen",
+          "artist": "Sharon Van Etten",
+          "signal": "theme",
+          "why": "A conversation between who you are now and the version of you that Lady Bird would recognize."
+        },
+        {
+          "title": "I Get Overwhelmed",
+          "artist": "Dark Rooms",
+          "signal": "score",
+          "why": "The haunting center of 'A Ghost Story'; it’s the feeling of waiting for a knock that never comes."
+        },
+        {
+          "title": "Tender",
+          "artist": "Blur",
+          "signal": "visual",
+          "why": "The sun-bleached holiday glow of 'Aftersun'—love is the greatest thing that we have."
+        },
+        {
+          "title": "Chinese New Year",
+          "artist": "Sales",
+          "signal": "visual",
+          "why": "That bedroom-pop restlessness that feels exactly like a YouTube vlog recorded at midnight."
+        },
+        {
+          "title": "Supercut",
+          "artist": "Lorde",
+          "signal": "theme",
+          "why": "The way 'Aftersun' and 'Lady Bird' edit the past into a montage of the best and worst parts."
+        },
+        {
+          "title": "Night Shift",
+          "artist": "Lucy Dacus",
+          "signal": "theme",
+          "why": "A bridge between the restraint of 'Past Lives' and the messy heart of 'Lady Bird'."
+        },
+        {
+          "title": "Fourth of July",
+          "artist": "Sufjan Stevens",
+          "signal": "theme",
+          "why": "A devastating lullaby that sits right in the intersection of grief, family, and time passing."
+        },
+        {
+          "title": "Sullen Girl",
+          "artist": "Fiona Apple",
+          "signal": "visual",
+          "why": "That deep, underwater sadness that Sophie and Lady Bird both carry when the lights go down."
+        },
+        {
+          "title": "First Love/Late Spring",
+          "artist": "Mitski",
+          "signal": "theme",
+          "why": "The high-stakes, agonizing beauty of first love that haunts 'Past Lives'."
+        },
+        {
+          "title": "Your Dog",
+          "artist": "Soccer Mommy",
+          "signal": "theme",
+          "why": "The 'Lady Bird' energy of wanting to be something more than just someone else's attachment."
+        },
+        {
+          "title": "Fade Into You",
+          "artist": "Mazzy Star",
+          "signal": "visual",
+          "why": "The hazy, nostalgic heat of a 90s Turkey holiday or a Sacramento summer."
+        },
+        {
+          "title": "Two Weeks",
+          "artist": "Grizzly Bear",
+          "signal": "bridge",
+          "why": "A nod to the 'Past Lives' composers, capturing that precise, intricate feeling of yearning."
+        }
+      ],
+      "metrics": {
+        "hitAt15": 0.26666666666666666,
+        "recallAt15": 0.21052631578947367,
+        "perSignal": {
+          "bridge": {
+            "picks": 2,
+            "hits": 0
+          },
+          "score": {
+            "picks": 2,
+            "hits": 0
+          },
+          "theme": {
+            "picks": 7,
+            "hits": 4
+          },
+          "visual": {
+            "picks": 4,
+            "hits": 0
+          }
+        },
+        "seedEchoRate": 0.06666666666666667,
+        "meanDeezerRank": 566381,
+        "hallucinated": 0,
+        "wrongVersionRate": 0,
+        "post2015Share": 0.6,
+        "maxPerArtist": 2,
+        "scorePicks": 2,
+        "seconds": 41.3,
+        "modelCalls": 4,
+        "picks": 15
+      }
+    },
+    {
+      "id": "s03-rnb-night",
+      "source": "synthetic",
+      "error": null,
+      "picks": [
+        {
+          "title": "Blood On Me",
+          "artist": "Sampha",
+          "signal": "theme",
+          "why": "The frantic pulse of running from yourself, echoing Chiron’s internal struggle in Moonlight."
+        },
+        {
+          "title": "Air Forces",
+          "artist": "Mustafa",
+          "signal": "theme",
+          "why": "A haunting meditation on brotherhood and the weight of the streets, echoing the communal heart of Sing Sing."
+        },
+        {
+          "title": "Charcoal Baby",
+          "artist": "Blood Orange",
+          "signal": "visual",
+          "why": "A lush, tender celebration of Black identity that mirrors the saturated Miami sunsets of Moonlight."
+        },
+        {
+          "title": "San Francisco (Be Sure to Wear Flowers in Your Hair) (feat. Michael Marshall)",
+          "artist": "Daniel Herskedal",
+          "signal": "score",
+          "why": "A majestic, orchestral reimagining of the city’s anthem, capturing the film’s balance of beauty and loss."
+        },
+        {
+          "title": "Nights",
+          "artist": "Frank Ocean",
+          "signal": "you",
+          "why": "Since you love Pink + White, this is the ultimate companion for those late-night Florida drives."
+        },
+        {
+          "title": "telepatía",
+          "artist": "Kali Uchis",
+          "signal": "visual",
+          "why": "The hazy, neon-drenched dreaminess of a long night out in Zola’s Florida."
+        },
+        {
+          "title": "20 Something",
+          "artist": "SZA",
+          "signal": "bridge",
+          "why": "Captures the specific anxiety of coming of age and finding your place that haunts all these films."
+        },
+        {
+          "title": "Cranes in the Sky",
+          "artist": "Solange",
+          "signal": "theme",
+          "why": "A song about trying to build something over the void, much like Jimmie’s obsession with his house."
+        },
+        {
+          "title": "Doomed",
+          "artist": "Moses Sumney",
+          "signal": "theme",
+          "why": "A question of whether one is worthy of love, reflecting the raw vulnerability beneath the armor in Moonlight."
+        },
+        {
+          "title": "Hello Stranger",
+          "artist": "Barbara Lewis",
+          "signal": "score",
+          "why": "The timeless needle drop from Moonlight that signals a long-awaited moment of recognition and return."
+        },
+        {
+          "title": "Free Mind",
+          "artist": "Tems",
+          "signal": "theme",
+          "why": "Finding internal peace while the world outside feels like a cage, mirroring the resilience in Sing Sing."
+        },
+        {
+          "title": "PRIDE.",
+          "artist": "Kendrick Lamar",
+          "signal": "theme",
+          "why": "An introspection on ego and fallibility that mirrors the tragic fracture of the family in Waves."
+        },
+        {
+          "title": "Blame Me",
+          "artist": "L'Rain",
+          "signal": "visual",
+          "why": "Experimental, glitchy, and humid—this fits the chaotic energy of Zola’s digital-age odyssey."
+        },
+        {
+          "title": "The Dress",
+          "artist": "Dijon",
+          "signal": "you",
+          "why": "Raw and intimate, this matches the soulful, stripped-back honesty of your favorite stories."
+        },
+        {
+          "title": "ARE WE STILL FRIENDS?",
+          "artist": "Tyler, The Creator",
+          "signal": "bridge",
+          "why": "A desperate, theatrical plea for connection that echoes the complicated friendships across these five titles."
+        }
+      ],
+      "metrics": {
+        "hitAt15": 0.5333333333333333,
+        "recallAt15": 0.42105263157894735,
+        "perSignal": {
+          "theme": {
+            "picks": 6,
+            "hits": 4
+          },
+          "visual": {
+            "picks": 3,
+            "hits": 2
+          },
+          "score": {
+            "picks": 2,
+            "hits": 0
+          },
+          "you": {
+            "picks": 2,
+            "hits": 0
+          },
+          "bridge": {
+            "picks": 2,
+            "hits": 2
+          }
+        },
+        "seedEchoRate": 0.06666666666666667,
+        "meanDeezerRank": 504845,
+        "hallucinated": 0,
+        "wrongVersionRate": 0,
+        "post2015Share": 1,
+        "maxPerArtist": 1,
+        "scorePicks": 2,
+        "seconds": 37.12,
+        "modelCalls": 4,
+        "picks": 15
+      }
+    },
+    {
+      "id": "s04-hyperpop-glow",
+      "source": "synthetic",
+      "error": "Error: undefined Connection error.",
+      "picks": [],
+      "metrics": null
+    },
+    {
+      "id": "s07-slasher-pop",
+      "source": "synthetic",
+      "error": "Error: undefined Connection error.",
+      "picks": [],
+      "metrics": null
+    },
+    {
+      "id": "s10-ambient-modern",
+      "source": "synthetic",
+      "error": "Error: undefined Connection error.",
+      "picks": [],
+      "metrics": null
+    }
+  ]
+}

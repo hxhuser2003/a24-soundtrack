@@ -1,0 +1,110 @@
+{
+  "_about": "Frozen test personas for scripts/eval.ts. liked_artists is held out: the agent never sees it, it is only used for scoring. p01 is the project owner (real); the rest are synthetic, written by Claude, a different model family from the Gemini recommender being tested. Do not edit personas between runs you want to compare.",
+  "personas": [
+    {
+      "id": "p01-owner",
+      "source": "real",
+      "films": ["pearl", "the-witch", "midsommar", "hereditary", "ex-machina"],
+      "moment": "",
+      "onRepeat": "Ethel Cain",
+      "liked_artists": [],
+      "_todo": "Owner fills in 20-40 artists they love. Until then this persona is skipped."
+    },
+    {
+      "id": "s01-gothic-folk",
+      "source": "synthetic",
+      "films": ["the-witch", "the-lighthouse", "saint-maud", "green-knight", "midsommar"],
+      "moment": "3 a.m.",
+      "onRepeat": "Chelsea Wolfe — Feral Love",
+      "liked_artists": ["Chelsea Wolfe", "Anna von Hausswolff", "Emma Ruth Rundle", "Lingua Ignota", "Zola Jesus", "Myrkur", "Wardruna", "Heilung", "Agnes Obel", "Marissa Nadler", "Ethel Cain", "A.A. Williams", "King Woman", "Lankum", "Daughter", "Weyes Blood", "Grouper", "Sharon Van Etten", "Low", "Dead Can Dance"]
+    },
+    {
+      "id": "s02-sad-indie",
+      "source": "synthetic",
+      "films": ["aftersun", "past-lives", "lady-bird", "eighth-grade", "a-ghost-story"],
+      "moment": "Commuting",
+      "onRepeat": "Phoebe Bridgers — Motion Sickness",
+      "liked_artists": ["Phoebe Bridgers", "Lucy Dacus", "Julien Baker", "boygenius", "Big Thief", "Adrianne Lenker", "Mitski", "Soccer Mommy", "Snail Mail", "Japanese Breakfast", "Sufjan Stevens", "Bon Iver", "Clairo", "Searows", "Gracie Abrams", "Hand Habits", "Frankie Cosmos", "Waxahatchee", "Alex G", "Car Seat Headrest"]
+    },
+    {
+      "id": "s03-rnb-night",
+      "source": "synthetic",
+      "films": ["moonlight", "waves", "zola", "the-last-black-man-in-san-francisco", "sing-sing"],
+      "moment": "Driving at night",
+      "onRepeat": "Frank Ocean — Pink + White",
+      "liked_artists": ["Frank Ocean", "SZA", "Daniel Caesar", "Steve Lacy", "Blood Orange", "Solange", "Kendrick Lamar", "Tyler, The Creator", "Kali Uchis", "Brent Faiyaz", "Sampha", "Moses Sumney", "Smino", "Jorja Smith", "Childish Gambino", "Mac Miller", "Erykah Badu", "Thundercat", "Syd", "Earl Sweatshirt"]
+    },
+    {
+      "id": "s04-hyperpop-glow",
+      "source": "synthetic",
+      "films": ["tv-glow", "euphoria", "bodies-bodies-bodies", "y2k", "spring-breakers"],
+      "moment": "Working",
+      "onRepeat": "yeule — Electric",
+      "liked_artists": ["yeule", "Charli xcx", "100 gecs", "Caroline Polachek", "SOPHIE", "Arca", "Magdalena Bay", "Ashnikko", "Rina Sawayama", "Oklou", "Shygirl", "Bladee", "Crystal Castles", "Grimes", "Kim Petras", "Slayyyter", "Ecco2k", "Sega Bodega", "Dorian Electra", "Billie Eilish"]
+    },
+    {
+      "id": "s05-electronic-anxiety",
+      "source": "synthetic",
+      "films": ["uncut-gems", "good-time", "ex-machina", "under-the-skin", "climax"],
+      "moment": "Running",
+      "onRepeat": "Oneohtrix Point Never — Chrome Country",
+      "liked_artists": ["Oneohtrix Point Never", "Arca", "Aphex Twin", "Burial", "Four Tet", "Floating Points", "Jon Hopkins", "Boards of Canada", "Caribou", "Kelly Lee Owens", "Fever Ray", "The Knife", "Daft Punk", "Justice", "Gesaffelstein", "Boy Harsher", "Mica Levi", "Tim Hecker", "Actress", "Jamie xx"]
+    },
+    {
+      "id": "s06-90s-nostalgia",
+      "source": "synthetic",
+      "films": ["mid90s", "aftersun", "the-florida-project", "lady-bird", "minari"],
+      "moment": "Driving at night",
+      "onRepeat": "Blur — Tender",
+      "liked_artists": ["Blur", "Radiohead", "Pavement", "Mazzy Star", "Elliott Smith", "Portishead", "Massive Attack", "Cocteau Twins", "Slowdive", "The Cranberries", "Beach House", "The Smashing Pumpkins", "Nirvana", "A Tribe Called Quest", "The Pharcyde", "Air", "Alanis Morissette", "Fiona Apple", "Hole", "Liz Phair"]
+    },
+    {
+      "id": "s07-slasher-pop",
+      "source": "synthetic",
+      "films": ["x", "pearl", "maxxxine", "talk-to-me", "heretic"],
+      "moment": "Cooking",
+      "onRepeat": "Chappell Roan — Casual",
+      "liked_artists": ["Chappell Roan", "Lana Del Rey", "Marina", "Florence + The Machine", "Lorde", "Olivia Rodrigo", "Billie Eilish", "Mitski", "Ethel Cain", "Paris Paloma", "Hozier", "Halsey", "Sabrina Carpenter", "Lady Gaga", "Kate Bush", "Fleetwood Mac", "Hole", "St. Vincent", "AURORA", "Maisie Peters"]
+    },
+    {
+      "id": "s08-diaspora-tender",
+      "source": "synthetic",
+      "films": ["past-lives", "minari", "the-farewell", "eeaao", "after-yang"],
+      "moment": "Commuting",
+      "onRepeat": "Japanese Breakfast — Be Sweet",
+      "liked_artists": ["Japanese Breakfast", "Mitski", "Jay Som", "beabadoobee", "Rina Sawayama", "Joji", "keshi", "NIKI", "Hyukoh", "Se So Neon", "Jamie xx", "Sufjan Stevens", "Mild High Club", "Faye Webster", "Clairo", "Laufey", "Wednesday Campanella", "Kero Kero Bonito", "Mid-Air Thief", "Ryuichi Sakamoto"]
+    },
+    {
+      "id": "s09-punk-rage",
+      "source": "synthetic",
+      "films": ["green-room", "love-lies-bleeding", "the-iron-claw", "civil-war", "good-time"],
+      "moment": "Running",
+      "onRepeat": "IDLES — Never Fight a Man With a Perm",
+      "liked_artists": ["IDLES", "Fontaines D.C.", "Turnstile", "Amyl and the Sniffers", "Viagra Boys", "Shame", "Bikini Kill", "Le Tigre", "Black Country, New Road", "Fugazi", "Minor Threat", "Gilla Band", "Show Me the Body", "Death Grips", "Run the Jewels", "Mannequin Pussy", "Sleater-Kinney", "Bad Brains", "The Garden", "Scowl"]
+    },
+    {
+      "id": "s10-ambient-modern",
+      "source": "synthetic",
+      "films": ["zone-of-interest", "the-brutalist", "under-the-skin", "a-ghost-story", "past-lives"],
+      "moment": "Working",
+      "onRepeat": "Nils Frahm — Says",
+      "liked_artists": ["Nils Frahm", "Max Richter", "Jóhann Jóhannsson", "Ólafur Arnalds", "Hildur Guðnadóttir", "Mica Levi", "Grouper", "Tim Hecker", "William Basinski", "Brian Eno", "Julianna Barwick", "Caroline Shaw", "Ryuichi Sakamoto", "Kelly Moran", "Daniel Blumberg", "Hania Rani", "Jonny Greenwood", "Arvo Pärt", "Sigur Rós", "Balmorhea"]
+    },
+    {
+      "id": "s11-whimsical",
+      "source": "synthetic",
+      "films": ["marcel-the-shell-with-shoes-on", "eeaao", "lady-bird", "eighth-grade", "problemista"],
+      "moment": "Cooking",
+      "onRepeat": "Laufey — From The Start",
+      "liked_artists": ["Laufey", "Faye Webster", "Clairo", "Rex Orange County", "Remi Wolf", "Cavetown", "Mitski", "Vampire Weekend", "Sufjan Stevens", "Beach Bunny", "Lizzy McAlpine", "Phoebe Bridgers", "Weyes Blood", "Men I Trust", "Still Woozy", "Gus Dapperton", "boy pablo", "The Marías", "Sara Bareilles", "Maggie Rogers"]
+    },
+    {
+      "id": "s12-folk-horror-doom",
+      "source": "synthetic",
+      "films": ["hereditary", "midsommar", "the-witch", "lamb", "men"],
+      "moment": "3 a.m.",
+      "onRepeat": "",
+      "liked_artists": ["Ethel Cain", "Lingua Ignota", "Chelsea Wolfe", "Myrkur", "Wardruna", "Anna von Hausswolff", "Emma Ruth Rundle", "Lankum", "Nick Cave & The Bad Seeds", "Sharon Van Etten", "Marissa Nadler", "King Woman", "Zola Jesus", "Daughter", "Heilung", "Agnes Obel", "Bobby Krlic", "Colin Stetson", "Grouper", "Low"]
+    }
+  ]
+}

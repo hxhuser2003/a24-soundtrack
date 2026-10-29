@@ -1,0 +1,183 @@
+{
+  "summary": {
+    "label": "m1-m3-smoke",
+    "date": "2026-10-27T09:21:55.897Z",
+    "provider": "gemini/gemini-3.5-flash",
+    "personasRun": 1,
+    "personasCompleted": 1,
+    "primary": {
+      "hitAt15": 0.4666666666666667,
+      "recallAt15": 0.3684210526315789
+    },
+    "diagnostics": {
+      "perSignalHitRate": {
+        "you": {
+          "picks": 1,
+          "hitRate": 0
+        },
+        "theme": {
+          "picks": 5,
+          "hitRate": 0.8
+        },
+        "bridge": {
+          "picks": 2,
+          "hitRate": 0
+        },
+        "visual": {
+          "picks": 5,
+          "hitRate": 0.6
+        },
+        "score": {
+          "picks": 2,
+          "hitRate": 0
+        }
+      },
+      "seedEchoRate": 0.06666666666666667,
+      "meanDeezerRank": 503783
+    },
+    "guardrails": {
+      "hallucinatedTotal": 0,
+      "wrongVersionRate": 0,
+      "post2015Share": 1,
+      "maxPerArtist": 1,
+      "maxScorePicks": 2,
+      "secondsP50": 73.487,
+      "modelCallsMean": 6
+    }
+  },
+  "results": [
+    {
+      "id": "s03-rnb-night",
+      "source": "synthetic",
+      "error": null,
+      "picks": [
+        {
+          "title": "Pink + White",
+          "artist": "Frank Ocean",
+          "signal": "you",
+          "why": "Your constant anchor, setting the sun-dappled, bittersweet R&B benchmark for driving through memories after dark."
+        },
+        {
+          "title": "Charcoal Baby",
+          "artist": "Blood Orange",
+          "signal": "theme",
+          "why": "A lush, nocturnal anthem about protecting your inner light and finding beauty inside emotional vulnerability."
+        },
+        {
+          "title": "Cranes in the Sky",
+          "artist": "Solange",
+          "signal": "theme",
+          "why": "A delicate, floating meditation on carrying heavy grief and trying to move through pain gracefully."
+        },
+        {
+          "title": "Stay Alive",
+          "artist": "Mustafa",
+          "signal": "bridge",
+          "why": "A tender, acoustic urban folk lament that weaves brotherhood, street violence, and quiet mourning together."
+        },
+        {
+          "title": "Plastic 100°C",
+          "artist": "Sampha",
+          "signal": "theme",
+          "why": "Explores the melting tension of vulnerability under intense pressure, matching the raw stakes of Moonlight and Waves."
+        },
+        {
+          "title": "GRAVITY (FEAT. TYLER, THE CREATOR)",
+          "artist": "Brent Faiyaz",
+          "signal": "visual",
+          "why": "Hypnotic highway R&B that connects Zola’s chaotic Florida road trip with Waves’ late-night introspective drives."
+        },
+        {
+          "title": "N Side",
+          "artist": "Steve Lacy",
+          "signal": "visual",
+          "why": "Warm lo-fi soul crafted for warm air coming through open car windows at 2 AM."
+        },
+        {
+          "title": "Fellowship",
+          "artist": "serpentwithfeet",
+          "signal": "theme",
+          "why": "A glowing celebration of sacred Black male friendship, care, and emotional safety that echoes Sing Sing."
+        },
+        {
+          "title": "PRIDE.",
+          "artist": "Kendrick Lamar",
+          "signal": "theme",
+          "why": "A pitch-bent, introspective reflection on ego, soft hearts, and spiritual survival beneath hard exteriors."
+        },
+        {
+          "title": "ARE WE STILL FRIENDS?",
+          "artist": "Tyler, The Creator",
+          "signal": "visual",
+          "why": "Soulful, soaring longing that swells from a fragile whisper into an explosive moment of emotional release."
+        },
+        {
+          "title": "Headshots (4r da Locals)",
+          "artist": "Isaiah Rashad",
+          "signal": "visual",
+          "why": "Humid, laid-back southern hip-hop capturing the slow-burning midnight atmosphere of Florida and Bay Area streets."
+        },
+        {
+          "title": "LAW OF AVERAGES",
+          "artist": "Vince Staples",
+          "signal": "visual",
+          "why": "Minimal, nocturnal California hip-hop grappling with trust, paranoia, and keeping your guard up at night."
+        },
+        {
+          "title": "Sunshine",
+          "artist": "Cleo Sol",
+          "signal": "bridge",
+          "why": "Reassuring, golden neo-soul that serves as the quiet grace and forgiveness following a family storm."
+        },
+        {
+          "title": "Chiron's Theme Chopped & Screwed (Knock Down Stay Down)",
+          "artist": "Nicholas Britell",
+          "signal": "score",
+          "why": "Moonlight’s signature string score re-pitched into a slow, syrupy midnight chop designed for night driving."
+        },
+        {
+          "title": "San Francisco (Be Sure to Wear Flowers in Your Hair) (feat. Michael Marshall)",
+          "artist": "Daniel Herskedal",
+          "signal": "score",
+          "why": "The melancholic, brass-heavy heart of San Francisco, radiating grand tragic beauty and yearning for home."
+        }
+      ],
+      "metrics": {
+        "hitAt15": 0.4666666666666667,
+        "recallAt15": 0.3684210526315789,
+        "perSignal": {
+          "you": {
+            "picks": 1,
+            "hits": 0
+          },
+          "theme": {
+            "picks": 5,
+            "hits": 4
+          },
+          "bridge": {
+            "picks": 2,
+            "hits": 0
+          },
+          "visual": {
+            "picks": 5,
+            "hits": 3
+          },
+          "score": {
+            "picks": 2,
+            "hits": 0
+          }
+        },
+        "seedEchoRate": 0.06666666666666667,
+        "meanDeezerRank": 503783,
+        "hallucinated": 0,
+        "wrongVersionRate": 0,
+        "post2015Share": 1,
+        "maxPerArtist": 1,
+        "scorePicks": 2,
+        "seconds": 73.487,
+        "modelCalls": 6,
+        "picks": 15
+      }
+    }
+  ]
+}

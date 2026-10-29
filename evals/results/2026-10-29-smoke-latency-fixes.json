@@ -1,0 +1,201 @@
+{
+  "summary": {
+    "label": "smoke-latency-fixes",
+    "set": "personas",
+    "date": "2026-10-29T22:50:01.506Z",
+    "provider": "gemini/gemini-3.6-flash",
+    "personasRun": 1,
+    "personasCompleted": 1,
+    "primary": {
+      "hitAt15": 0.3333333333333333,
+      "recallAt15": 0.2631578947368421,
+      "ndcgAt15": 0.45261477299490377
+    },
+    "diagnostics": {
+      "perSignalHitRate": {
+        "you": {
+          "picks": 2,
+          "hitRate": 0
+        },
+        "theme": {
+          "picks": 5,
+          "hitRate": 0.6
+        },
+        "bridge": {
+          "picks": 2,
+          "hitRate": 0.5
+        },
+        "visual": {
+          "picks": 4,
+          "hitRate": 0.25
+        },
+        "score": {
+          "picks": 2,
+          "hitRate": 0
+        }
+      },
+      "seedEchoRate": 0.06666666666666667,
+      "artistCoverage": 1,
+      "meanDeezerRank": 465504
+    },
+    "latency": {
+      "turnsMean": 4,
+      "prefetchSecondsMean": 1.059,
+      "firstTurnSecondsMean": 35.766,
+      "laterTurnSecondsMean": 9.636000000000001
+    },
+    "guardrails": {
+      "hallucinatedTotal": 0,
+      "wrongVersionRate": 0,
+      "post2015Share": 1,
+      "maxPerArtist": 1,
+      "maxScorePicks": 2,
+      "secondsP50": 71.915,
+      "secondsP90": 71.915,
+      "modelCallsMean": 5
+    }
+  },
+  "results": [
+    {
+      "id": "s03-rnb-night",
+      "source": "synthetic",
+      "error": null,
+      "picks": [
+        {
+          "title": "Pink + White",
+          "artist": "Frank Ocean",
+          "signal": "you",
+          "why": "Your late-night anthem of sweet nostalgia, floating brass, and gentle acceptance under fading streetlights."
+        },
+        {
+          "title": "Charcoal Baby",
+          "artist": "Blood Orange",
+          "signal": "theme",
+          "why": "A delicate anthem for protective armor, vulnerability, and learning to let your true self be seen."
+        },
+        {
+          "title": "Spirit 2.0",
+          "artist": "Sampha",
+          "signal": "bridge",
+          "why": "Polyrhythmic warmth and soaring strings that mirror the emotional liberation found in shared brotherhood."
+        },
+        {
+          "title": "What good is a heart?",
+          "artist": "Mustafa",
+          "signal": "theme",
+          "why": "Quiet folk-soul addressing grief, softness, and protecting tenderness in environments built on survival."
+        },
+        {
+          "title": "Fellowship",
+          "artist": "serpentwithfeet",
+          "signal": "visual",
+          "why": "A joyful celebration of Black male affection, deep friendship, and emotional safety."
+        },
+        {
+          "title": "PRIDE.",
+          "artist": "Kendrick Lamar",
+          "signal": "theme",
+          "why": "Submerged, pitch-shifted introspection dissecting ego and pressure on long, reflective highway drives."
+        },
+        {
+          "title": "Cranes in the Sky",
+          "artist": "Solange",
+          "signal": "theme",
+          "why": "Sweeping, lush strings capturing the restless search to heal grief and escape inner pain."
+        },
+        {
+          "title": "LAW OF AVERAGES",
+          "artist": "Vince Staples",
+          "signal": "visual",
+          "why": "Cool, paranoid, and razor-sharp coasting music for driving with your windows cracked and eyes open."
+        },
+        {
+          "title": "Raven",
+          "artist": "Kelela",
+          "signal": "visual",
+          "why": "Nocturnal ambient R&B tailored for dark highways, feeling submerged, resilient, and reborn."
+        },
+        {
+          "title": "Know That You Are Loved",
+          "artist": "Cleo Sol",
+          "signal": "theme",
+          "why": "Lush neo-soul offering unshakeable warmth and forgiveness after the wildest emotional storms."
+        },
+        {
+          "title": "Wildfires",
+          "artist": "Sault",
+          "signal": "bridge",
+          "why": "A subtle, propulsive bassline carrying resilience, quiet strength, and warmth through the dark."
+        },
+        {
+          "title": "ARE WE STILL FRIENDS?",
+          "artist": "Tyler, The Creator",
+          "signal": "visual",
+          "why": "A cinematic, soul-drenched climax pleading for connection when pride threatens to tear everything apart."
+        },
+        {
+          "title": "Wat's Wrong (feat. Zacari & Kendrick Lamar)",
+          "artist": "Isaiah Rashad",
+          "signal": "you",
+          "why": "Smooth, introspective Southern rap tailored for late-night rides where raw honesty takes over."
+        },
+        {
+          "title": "Chiron's Theme Chopped & Screwed (Knock Down Stay Down)",
+          "artist": "Nicholas Britell",
+          "signal": "score",
+          "why": "Britell's classical strings slowed down into screw culture, defining Moonlight's tender, bruised soul."
+        },
+        {
+          "title": "San Francisco (Be Sure to Wear Flowers in Your Hair) (feat. Michael Marshall)",
+          "artist": "Daniel Herskedal",
+          "signal": "score",
+          "why": "Majestic, soul-stirring brass echoing the bittersweet love for home and the passage of time."
+        }
+      ],
+      "metrics": {
+        "hitAt15": 0.3333333333333333,
+        "recallAt15": 0.2631578947368421,
+        "ndcgAt15": 0.45261477299490377,
+        "perSignal": {
+          "you": {
+            "picks": 2,
+            "hits": 0
+          },
+          "theme": {
+            "picks": 5,
+            "hits": 3
+          },
+          "bridge": {
+            "picks": 2,
+            "hits": 1
+          },
+          "visual": {
+            "picks": 4,
+            "hits": 1
+          },
+          "score": {
+            "picks": 2,
+            "hits": 0
+          }
+        },
+        "seedEchoRate": 0.06666666666666667,
+        "meanDeezerRank": 465504,
+        "hallucinated": 0,
+        "wrongVersionRate": 0,
+        "post2015Share": 1,
+        "maxPerArtist": 1,
+        "scorePicks": 2,
+        "seconds": 71.915,
+        "modelCalls": 5,
+        "picks": 15,
+        "prefetchSeconds": 1.059,
+        "turnSeconds": [
+          35.766,
+          4.951,
+          6.178,
+          17.779
+        ]
+      }
+    }
+  ]
+}

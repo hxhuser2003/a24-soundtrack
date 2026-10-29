@@ -1,0 +1,431 @@
+{
+  "summary": {
+    "label": "m1-m3-baseline-b",
+    "date": "2026-10-27T20:15:16.739Z",
+    "provider": "gemini/gemini-3.5-flash-lite",
+    "personasRun": 3,
+    "personasCompleted": 3,
+    "primary": {
+      "hitAt15": 0.2846153846153846,
+      "recallAt15": 0.21052631578947367
+    },
+    "diagnostics": {
+      "perSignalHitRate": {
+        "you": {
+          "picks": 3,
+          "hitRate": 0
+        },
+        "score": {
+          "picks": 6,
+          "hitRate": 0.16666666666666666
+        },
+        "visual": {
+          "picks": 14,
+          "hitRate": 0.35714285714285715
+        },
+        "theme": {
+          "picks": 12,
+          "hitRate": 0.4166666666666667
+        },
+        "bridge": {
+          "picks": 7,
+          "hitRate": 0.14285714285714285
+        }
+      },
+      "seedEchoRate": 0.07167277167277168,
+      "meanDeezerRank": 509630
+    },
+    "guardrails": {
+      "hallucinatedTotal": 0,
+      "wrongVersionRate": 0,
+      "post2015Share": 0.8294261294261295,
+      "maxPerArtist": 2,
+      "maxScorePicks": 2,
+      "secondsP50": 25.308,
+      "modelCallsMean": 7.333333333333333
+    }
+  },
+  "results": [
+    {
+      "id": "s04-hyperpop-glow",
+      "source": "synthetic",
+      "error": null,
+      "picks": [
+        {
+          "title": "Electric",
+          "artist": "yeule",
+          "signal": "you",
+          "why": "Your reigning obsession, glitchy and luminous and humming in the glow of the screen."
+        },
+        {
+          "title": "Hot Girl (Bodies Bodies Bodies)",
+          "artist": "Charli xcx",
+          "signal": "score",
+          "why": "Charli delivers the exact hyperpop nihilism that fuels the party games and the panic."
+        },
+        {
+          "title": "Everytime",
+          "artist": "Britney Spears",
+          "signal": "visual",
+          "why": "Britney's piano confession anchors the fever dream of suburban teen longing and lost innocence."
+        },
+        {
+          "title": "American Teenager",
+          "artist": "Ethel Cain",
+          "signal": "theme",
+          "why": "Southern gothic storytelling about small-town decay, youth, and the pressure to perform."
+        },
+        {
+          "title": "Chaeri",
+          "artist": "Magdalena Bay",
+          "signal": "visual",
+          "why": "Synth-pop melancholy wrapped in neon and digital paranoia for working late into the night."
+        },
+        {
+          "title": "Boy's a Liar",
+          "artist": "PinkPantheress",
+          "signal": "visual",
+          "why": "Effortless, bruised bedroom R&B that sounds like crying in a motel bathroom."
+        },
+        {
+          "title": "Flash in the Pan",
+          "artist": "Jane Remover",
+          "signal": "theme",
+          "why": "Glitchy, emotional breakcore that captures gender dysphoria and hyper-online longing."
+        },
+        {
+          "title": "BIPP",
+          "artist": "SOPHIE",
+          "signal": "visual",
+          "why": "SOPHIE's metallic pop brilliance, shimmering like neon tears under blacklight."
+        },
+        {
+          "title": "Bunny Is A Rider",
+          "artist": "Caroline Polachek",
+          "signal": "bridge",
+          "why": "Sleek, slippery art-pop that bridges suburban isolation and club-kid hedonism."
+        },
+        {
+          "title": "Be Nice 2 Me",
+          "artist": "Bladee",
+          "signal": "visual",
+          "why": "Drain gang melancholy for scrolling through endless mood boards in the dark."
+        },
+        {
+          "title": "Transgender",
+          "artist": "Crystal Castles",
+          "signal": "theme",
+          "why": "Dark, pulsing witch house that mirrors the terror of a life never fully lived."
+        },
+        {
+          "title": "Cleo",
+          "artist": "Shygirl",
+          "signal": "theme",
+          "why": "Orchestral alt-pop drama about desperate longing and theatrical self-destruction."
+        },
+        {
+          "title": "Still Don't Know My Name (From \"Euphoria: Season 1\" Soundtrack)",
+          "artist": "Labrinth",
+          "signal": "score",
+          "why": "Labrinth's shadowy, drug-haze score pulses beneath every teen melodrama and bad decision."
+        },
+        {
+          "title": "Tubthumping",
+          "artist": "Chumbawamba",
+          "signal": "bridge",
+          "why": "Iconic Y2K optimism crashing into the wall of suburban disillusionment."
+        }
+      ],
+      "metrics": {
+        "hitAt15": 0.5,
+        "recallAt15": 0.3684210526315789,
+        "perSignal": {
+          "you": {
+            "picks": 1,
+            "hits": 0
+          },
+          "score": {
+            "picks": 2,
+            "hits": 1
+          },
+          "visual": {
+            "picks": 5,
+            "hits": 3
+          },
+          "theme": {
+            "picks": 4,
+            "hits": 2
+          },
+          "bridge": {
+            "picks": 2,
+            "hits": 1
+          }
+        },
+        "seedEchoRate": 0.07142857142857142,
+        "meanDeezerRank": 467455,
+        "hallucinated": 0,
+        "wrongVersionRate": 0,
+        "post2015Share": 0.7857142857142857,
+        "maxPerArtist": 1,
+        "scorePicks": 2,
+        "seconds": 82.038,
+        "modelCalls": 10,
+        "picks": 14
+      }
+    },
+    {
+      "id": "s07-slasher-pop",
+      "source": "synthetic",
+      "error": null,
+      "picks": [
+        {
+          "title": "Casual",
+          "artist": "Chappell Roan",
+          "signal": "you",
+          "why": "Casual sharpness, suburban longing, and the sting of being almost-loved run right through your taste."
+        },
+        {
+          "title": "Oui Oui Marie (From the Original Motion Picture \"X\")",
+          "artist": "Chelsea Wolfe",
+          "signal": "score",
+          "why": "Chelsea Wolfe’s noir-drenched cover opens the blood-soaked doors of Ti West's Texas motels."
+        },
+        {
+          "title": "American Teenager",
+          "artist": "Ethel Cain",
+          "signal": "visual",
+          "why": "A Technicolor small-town elegy about the suffocating pressure of trying to become somebody."
+        },
+        {
+          "title": "Your Best American Girl",
+          "artist": "Mitski",
+          "signal": "theme",
+          "why": "The agony of contorting yourself to fit into someone else’s American dream."
+        },
+        {
+          "title": "Shameika",
+          "artist": "Fiona Apple",
+          "signal": "theme",
+          "why": "Fiona's fierce intellectual defiance channels the exact fury of Pearl’s unhinged monologue."
+        },
+        {
+          "title": "A&W",
+          "artist": "Lana Del Rey",
+          "signal": "visual",
+          "why": "Hollywood neon, systemic rot, and the haunting ghost of starlets past in the hills."
+        },
+        {
+          "title": "Not Strong Enough",
+          "artist": "boygenius",
+          "signal": "theme",
+          "why": "An anthem of collective exhaustion and the terrifying realization that you are the monster."
+        },
+        {
+          "title": "All Mirrors",
+          "artist": "Angel Olsen",
+          "signal": "visual",
+          "why": "Dramatically mirrored anxiety, trembling strings, and towering gothic cinematic pop."
+        },
+        {
+          "title": "It's Not Just Me, It's Everybody",
+          "artist": "Weyes Blood",
+          "signal": "bridge",
+          "why": "A grand, sweeping overture about watching the world curdle while trying to keep smiling."
+        },
+        {
+          "title": "Motion Sickness",
+          "artist": "Phoebe Bridgers",
+          "signal": "bridge",
+          "why": "Jittery, claustrophobic indie-rock that captures the visceral panic of an unwanted houseguest."
+        },
+        {
+          "title": "Seventeen",
+          "artist": "Sharon Van Etten",
+          "signal": "theme",
+          "why": "A roaring, defiant howl about outliving the versions of yourself that tried to kill you."
+        },
+        {
+          "title": "Tunnel Lights",
+          "artist": "Chelsea Wolfe",
+          "signal": "visual",
+          "why": "Industrial darkwave pulse matching the neon-soaked, blood-smeared alleys of Los Angeles."
+        },
+        {
+          "title": "Welcome To My Island",
+          "artist": "Caroline Polachek",
+          "signal": "visual",
+          "why": "Hyper-stylized, theatrical pop ambition that treats every stage like an execution."
+        },
+        {
+          "title": "Glory Box",
+          "artist": "Portishead",
+          "signal": "visual",
+          "why": "Heavy, suffocating trip-hop atmosphere for seances, cracked hands, and basement dread."
+        },
+        {
+          "title": "Le Monde (From Talk to Me)",
+          "artist": "Richard Carter",
+          "signal": "score",
+          "why": "Richard Carter’s hypnotic score seals you inside the terrifying parlour game."
+        }
+      ],
+      "metrics": {
+        "hitAt15": 0.2,
+        "recallAt15": 0.15789473684210525,
+        "perSignal": {
+          "you": {
+            "picks": 1,
+            "hits": 0
+          },
+          "score": {
+            "picks": 2,
+            "hits": 0
+          },
+          "visual": {
+            "picks": 6,
+            "hits": 2
+          },
+          "theme": {
+            "picks": 4,
+            "hits": 1
+          },
+          "bridge": {
+            "picks": 2,
+            "hits": 0
+          }
+        },
+        "seedEchoRate": 0.06666666666666667,
+        "meanDeezerRank": 522907,
+        "hallucinated": 0,
+        "wrongVersionRate": 0,
+        "post2015Share": 0.9333333333333333,
+        "maxPerArtist": 2,
+        "scorePicks": 2,
+        "seconds": 11.276,
+        "modelCalls": 6,
+        "picks": 15
+      }
+    },
+    {
+      "id": "s10-ambient-modern",
+      "source": "synthetic",
+      "error": null,
+      "picks": [
+        {
+          "title": "Says",
+          "artist": "Nils Frahm",
+          "signal": "you",
+          "why": "Your anchor: pulsing, hypnotic ambient minimalism that feels like working at the edge of the world."
+        },
+        {
+          "title": "Richter: On the Nature of Daylight",
+          "artist": "Max Richter",
+          "signal": "theme",
+          "why": "A devastating elegy for things lost in plain sight, echoing the quiet grief of Zone of Interest."
+        },
+        {
+          "title": "Quiet Eyes",
+          "artist": "Sharon Van Etten",
+          "signal": "score",
+          "why": "Soft acoustic restraint and unspoken longing, straight from the heart of Past Lives."
+        },
+        {
+          "title": "I Get Overwhelmed",
+          "artist": "Dark Rooms",
+          "signal": "score",
+          "why": "Floating between dimensions like the sheet-clad ghost in A Ghost Story."
+        },
+        {
+          "title": "Fourth of July",
+          "artist": "Sufjan Stevens",
+          "signal": "theme",
+          "why": "Raw acoustic processing of grief under summer skies that hide quiet horrors."
+        },
+        {
+          "title": "Days Like These",
+          "artist": "Low",
+          "signal": "visual",
+          "why": "Distorted, industrial noise and fragile beauty reflecting clinical detachment and modern decay."
+        },
+        {
+          "title": "Not",
+          "artist": "Big Thief",
+          "signal": "theme",
+          "why": "Fierce, jagged vulnerability about wanting to break through the walls we build."
+        },
+        {
+          "title": "Motion Sickness",
+          "artist": "Phoebe Bridgers",
+          "signal": "visual",
+          "why": "Sharp indie-rock clarity with an undercurrent of melancholy and alienation."
+        },
+        {
+          "title": "American Teenager",
+          "artist": "Ethel Cain",
+          "signal": "visual",
+          "why": "Southern gothic sharpness filtered through contemporary ennui and quiet rebellion."
+        },
+        {
+          "title": "My Love Mine All Mine",
+          "artist": "Mitski",
+          "signal": "bridge",
+          "why": "A tender, timeless meditation on distance, memory, and the people we left behind."
+        },
+        {
+          "title": "Glory Box",
+          "artist": "Portishead",
+          "signal": "bridge",
+          "why": "Sultry, shadowed trip-hop matching the hidden-camera gloom of Glasgow streets."
+        },
+        {
+          "title": "Emerald Rush",
+          "artist": "Jon Hopkins",
+          "signal": "bridge",
+          "why": "Surging, rhythmic electronica that mirrors focused concentration and subterranean tension."
+        },
+        {
+          "title": "Hatred of Music I",
+          "artist": "Tim Hecker",
+          "signal": "theme",
+          "why": "Glacial tape loops and drones exploring the uneasy boundary between beauty and atrocity."
+        }
+      ],
+      "metrics": {
+        "hitAt15": 0.15384615384615385,
+        "recallAt15": 0.10526315789473684,
+        "perSignal": {
+          "you": {
+            "picks": 1,
+            "hits": 0
+          },
+          "theme": {
+            "picks": 4,
+            "hits": 2
+          },
+          "score": {
+            "picks": 2,
+            "hits": 0
+          },
+          "visual": {
+            "picks": 3,
+            "hits": 0
+          },
+          "bridge": {
+            "picks": 3,
+            "hits": 0
+          }
+        },
+        "seedEchoRate": 0.07692307692307693,
+        "meanDeezerRank": 538528,
+        "hallucinated": 0,
+        "wrongVersionRate": 0,
+        "post2015Share": 0.7692307692307693,
+        "maxPerArtist": 1,
+        "scorePicks": 2,
+        "seconds": 25.308,
+        "modelCalls": 6,
+        "picks": 13
+      }
+    }
+  ]
+}
