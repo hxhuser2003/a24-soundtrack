@@ -9,3 +9,11 @@ tsconfig.tsbuildinfo
 .claude/
 __pycache__/
 *.pyc
+evals/reddit/posts-*.jsonl
+# Collected third-party data stays local (see the datasheets)
+evals/vibe/*.json
+
+# Local evaluation outputs and execution notes
+evals/results/
+evals/reddit/*.json
+work/

@@ -5,10 +5,11 @@
 //
 // Writes evals/results/<date>-<label>.json and prints a summary table.
 // Metric definitions live in docs/evaluation.md, section 4.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { runAgent, type AgentEvent, type Signal } from "../lib/agent";
 import { FILM_BY_ID, type Film } from "../lib/films";
-import { describeProvider } from "../lib/llm";
+import { describeProvider, LLMError } from "../lib/llm";
 
 type Persona = {
   id: string;
@@ -18,6 +19,7 @@ type Persona = {
   onRepeat: string;
   liked_artists: string[];
   request?: string; // the poster's own words (Reddit set)
+  extraFilms?: Film[]; // titles outside the A24 catalog (vibe set)
 };
 
 type Pick = Extract<AgentEvent, { type: "track" }>["track"];
@@ -77,7 +79,9 @@ function ndcg(relevant: boolean[], likedCount: number): number {
 // ---------- one persona ----------
 
 async function runPersona(p: Persona) {
-  const films = p.films.map((id) => FILM_BY_ID.get(id)).filter((f): f is Film => !!f);
+  const films = p.films
+    .map((id) => FILM_BY_ID.get(id) ?? p.extraFilms?.find((f) => f.id === id))
+    .filter((f): f is Film => !!f);
   if (films.length !== p.films.length || films.length === 0) {
     throw new Error(`${p.id}: unknown film id in ${p.films.join(", ")}`);
   }
@@ -89,6 +93,7 @@ async function runPersona(p: Persona) {
   const started = Date.now();
   await runAgent({ films, moment: p.moment, onRepeat: p.onRepeat, request: p.request }, (e) => {
     if (e.type === "thinking" || e.type === "note") modelCalls++; // every turn, plus each failed attempt
+    if (e.type === "profile") picks.length = 0; // A new attempt replaces the previous playlist.
     if (e.type === "track") picks.push(e.track);
     if (e.type === "done") done = e;
     if (e.type === "error") error = e.message;
@@ -157,7 +162,7 @@ function pct(x: number | null): string {
   return x === null ? "  –  " : `${(x * 100).toFixed(0).padStart(3)}%`;
 }
 
-// --set personas (default) | reddit-dev | reddit-test (docs/evaluation.md §3.3)
+// --set personas (default) | reddit-dev | reddit-test | vibe | vibe-dev | vibe-test (docs/evaluation.md §3.3)
 const set = args.get("set") ?? "personas";
 
 function redditPersonas(split: "dev" | "test"): Persona[] {
@@ -176,8 +181,32 @@ function redditPersonas(split: "dev" | "test"): Persona[] {
     }));
 }
 
+// Film-vibe answer key (evals/vibe/vibe_set.json, docs/experiment-log.md §13):
+// input = the item's film(s), plus the poster's words for Reddit threads;
+// answer = artists fans associate with the film's mood, soundtrack removed.
+function vibePersonas(split?: "dev" | "test"): Persona[] {
+  type Item = { id: string; film_ids: string[]; request?: string; artists: string[]; split: string };
+  type External = { id: string; title: string; year: number; kind: "film" | "series" };
+  const set = JSON.parse(readFileSync("evals/vibe/vibe_set.json", "utf8")) as { items: Item[]; external_films: External[] };
+  const extraFilms: Film[] = set.external_films.map((f) => ({ ...f, color: "#222222", ink: "#f2f2f2" }));
+  return set.items.filter((it) => !split || it.split === split).map((it) => ({
+    id: it.id,
+    source: "real" as const,
+    films: it.film_ids.slice(0, 5),
+    moment: "",
+    onRepeat: "",
+    request: it.request,
+    liked_artists: it.artists,
+    extraFilms,
+  }));
+}
+
 const all =
-  set === "reddit-dev"
+  set === "vibe"
+    ? vibePersonas()
+    : set === "vibe-dev" || set === "vibe-test"
+    ? vibePersonas(set === "vibe-dev" ? "dev" : "test")
+    : set === "reddit-dev"
     ? redditPersonas("dev")
     : set === "reddit-test"
       ? redditPersonas("test")
@@ -190,8 +219,38 @@ const skipped = all.filter((p) => p.liked_artists.length === 0).map((p) => p.id)
 if (skipped.length) console.log(`Skipping personas with no liked_artists yet: ${skipped.join(", ")}`);
 console.log(`Running ${personas.length} personas on ${describeProvider()}…\n`);
 
-const results = [];
-for (const p of personas) {
+const runDate = new Date().toISOString();
+const config = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.startsWith("EXP_") || ["LLM_PROVIDER", "LLM_MODEL"].includes(key)).sort(([a], [b]) => a.localeCompare(b)));
+// Refuse to combine outputs from different recommendation or metric code.
+const codeHasher = createHash("sha256");
+for (const file of ["./eval.mts", "../lib/agent.ts", "../lib/llm.ts", "../lib/tools.ts", "../lib/films.ts", "../lib/themes.ts", "../lib/lyrics.ts", "../lib/a24-catalog.ts"]) {
+  codeHasher.update(file).update(readFileSync(new URL(file, import.meta.url)));
+}
+const codeHash = codeHasher.digest("hex");
+const identity = createHash("sha256").update(JSON.stringify({ set, config, personas, codeHash, ...(process.env.LLM_BASE_URL ? { endpointHash: createHash("sha256").update(process.env.LLM_BASE_URL).digest("hex") } : {}) })).digest("hex");
+mkdirSync("evals/results", { recursive: true });
+const checkpoint = args.get("resume") ?? `evals/results/${runDate.slice(0, 10)}-${label}.partial.json`;
+type Result = (Awaited<ReturnType<typeof runPersona>> | { id: string; source: Persona["source"]; error: string; picks: []; metrics: null }) & { errorKind?: LLMError["kind"] };
+const results: Result[] = [];
+const priorQuotaAttempts: Result[] = [];
+const quotaBlocked = (result: Result) => result.errorKind === "rate";
+if (args.has("resume")) {
+  const saved = JSON.parse(readFileSync(checkpoint, "utf8"));
+  if (saved.identity !== identity || saved.label !== label) throw new Error("Checkpoint inputs/configuration do not match; use the original set, label, and switches.");
+  priorQuotaAttempts.push(...(saved.priorQuotaAttempts ?? []));
+  for (const r of saved.results as Result[]) {
+    // Infrastructure quota interruptions may be retried, with their history retained.
+    // Short/non-quota failures remain observed outcomes, preventing success-only sampling.
+    if (quotaBlocked(r)) priorQuotaAttempts.push(r);
+    else results.push(r);
+  }
+}
+function saveCheckpoint() {
+  writeFileSync(`${checkpoint}.tmp`, JSON.stringify({ identity, label, set, config, codeHash, date: runDate, results, priorQuotaAttempts }, null, 2));
+  renameSync(`${checkpoint}.tmp`, checkpoint);
+}
+let stoppedReason: string | null = null;
+for (const p of personas.filter((p) => !results.some((r) => r.id === p.id))) {
   process.stdout.write(`${p.id.padEnd(24)}`);
   try {
     const r = await runPersona(p);
@@ -201,13 +260,20 @@ for (const p of personas) {
       `hit ${pct(m.hitAt15)}  recall ${pct(m.recallAt15)}  post-2015 ${pct(m.post2015Share)}  ` +
         `score ${m.scorePicks}  ${m.seconds.toFixed(0)}s  ${m.modelCalls} calls${r.error ? `  ERROR ${r.error}` : ""}`,
     );
+    if (r.error) stoppedReason = r.error;
   } catch (e) {
     console.log(`FAILED ${e instanceof Error ? e.message : e}`);
-    results.push({ id: p.id, source: p.source, error: String(e), picks: [], metrics: null });
+    results.push({ id: p.id, source: p.source, error: String(e), errorKind: e instanceof LLMError ? e.kind : undefined, picks: [], metrics: null });
+    stoppedReason = e instanceof Error ? e.message : String(e);
+  }
+  saveCheckpoint();
+  if (quotaBlocked(results[results.length - 1])) {
+    console.log("Stopping after quota exhaustion; progress is saved locally.");
+    break;
   }
 }
 
-const ok = results.filter((r) => r.metrics && r.metrics.picks > 0).map((r) => r.metrics!);
+const ok = results.filter((r) => !r.error && r.metrics && r.metrics.picks === 15).map((r) => r.metrics!);
 const mean = (f: (m: (typeof ok)[number]) => number | null) => {
   const xs = ok.map(f).filter((x): x is number => x !== null);
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
@@ -227,6 +293,13 @@ const summary = {
   set,
   date: new Date().toISOString(),
   provider: describeProvider(),
+  config,
+  codeHash,
+  runFinished: results.length === personas.length && !results.some(quotaBlocked),
+  complete: results.length === personas.length && ok.length === personas.length,
+  priorQuotaFailures: priorQuotaAttempts.length,
+  stoppedReason,
+  personasPlanned: personas.length,
   personasRun: results.length,
   personasCompleted: ok.length,
   primary: {
@@ -267,10 +340,12 @@ const summary = {
       return xs.length ? xs[Math.min(xs.length - 1, Math.floor(xs.length * 0.9))] : null;
     })(),
     modelCallsMean: mean((m) => m.modelCalls),
+    modelCallsMax: Math.max(0, ...results.flatMap((r) => r.metrics ? [r.metrics.modelCalls] : [])),
   },
 };
 
 console.log("\n=== Summary ===");
+console.log(`Completion ${summary.personasCompleted}/${summary.personasPlanned} exact-15 playlists [${summary.complete ? "COMPLETE" : "INCOMPLETE: diagnostic only"}]`);
 console.log(
   `Hit@15     ${pct(summary.primary.hitAt15)}   Recall@15 ${pct(summary.primary.recallAt15)}   NDCG@15 ${pct(summary.primary.ndcgAt15)}`,
 );
@@ -287,14 +362,14 @@ console.log(
   `Latency    turns ${l.turnsMean?.toFixed(1) ?? "–"}  prefetch ${sec(l.prefetchSecondsMean)}  first turn ${sec(l.firstTurnSecondsMean)}  later turns ${sec(l.laterTurnSecondsMean)} each`,
 );
 const g = summary.guardrails;
-const flag = (ok: boolean) => (ok ? "PASS" : "FAIL");
+const flag = (passed: boolean) => (!ok.length ? "N/A" : passed ? "PASS" : "FAIL");
 console.log(`Guardrails hallucinated ${g.hallucinatedTotal} [${flag(g.hallucinatedTotal === 0)}]`);
 console.log(`           wrong version ${pct(g.wrongVersionRate)} [${flag((g.wrongVersionRate ?? 0) <= 0.05)}]`);
 console.log(`           post-2015 ${pct(g.post2015Share)} [${flag((g.post2015Share ?? 0) >= 0.6)}]`);
 console.log(`           max per artist ${g.maxPerArtist} [${flag(g.maxPerArtist <= 2)}]  max score picks ${g.maxScorePicks} [${flag(g.maxScorePicks <= 2)}]`);
-console.log(`           p50 ${g.secondsP50?.toFixed(0) ?? "–"}s [${flag((g.secondsP50 ?? 999) <= 90)}]  p90 ${g.secondsP90?.toFixed(0) ?? "–"}s [${flag((g.secondsP90 ?? 999) <= 150)}]  model calls ${g.modelCallsMean?.toFixed(1) ?? "–"} [${flag((g.modelCallsMean ?? 99) <= 6)}]`);
+console.log(`           p50 ${g.secondsP50?.toFixed(0) ?? "–"}s [${flag((g.secondsP50 ?? 999) <= 90)}]  p90 ${g.secondsP90?.toFixed(0) ?? "–"}s [${flag((g.secondsP90 ?? 999) <= 150)}]  model calls mean ${g.modelCallsMean?.toFixed(1) ?? "–"}, max ${g.modelCallsMax} [${flag(g.modelCallsMax <= 6)}]`);
 
 mkdirSync("evals/results", { recursive: true });
 const file = `evals/results/${summary.date.slice(0, 10)}-${label}.json`;
-writeFileSync(file, JSON.stringify({ summary, results }, null, 2));
+writeFileSync(file, JSON.stringify({ summary, results, priorQuotaAttempts }, null, 2));
 console.log(`\nSaved ${file}`);

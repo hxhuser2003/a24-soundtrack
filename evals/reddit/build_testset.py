@@ -1,6 +1,7 @@
 """Turn r/ifyoulikeblank threads into a ground-truth set for A24 film -> music.
 
-    python3 evals/reddit/build_testset.py      # after scan.py has written posts.json
+    python3 evals/reddit/build_testset.py --count-only   # coverage + samples, no fetching
+    python3 evals/reddit/build_testset.py                # full build (after fetch_posts.py)
 
 1. Keep threads whose title or text names an A24 film (whole-word match, with
    known collisions such as "Pearl Jam" removed) and that ask for music.
@@ -11,12 +12,12 @@
 4. Split threads into dev / test (see docs/evaluation.md §3.3) and write
    evals/reddit/a24_threads.json.
 """
-import json, random, re, time, unicodedata, urllib.parse, urllib.request
+import json, random, re, sys, time, unicodedata, urllib.parse, urllib.request
 from collections import defaultdict
 from pathlib import Path
 
 # Identify ourselves; the archive rejects the default Python user agent.
-USER_AGENT = "score-of-you-research/0.1 (student project; one request every few seconds)"
+USER_AGENT = "afterimage-research/0.1 (student project; one request every few seconds)"
 
 HERE = Path(__file__).parent
 ARCTIC = "https://arctic-shift.photon-reddit.com/api/comments/search"
@@ -55,18 +56,45 @@ def catalog():
     return films
 
 
+# A post must talk about film or TV for a title match to count: many A24
+# titles are also song names or plain words ("Waves", "Moonlight", "Good Time").
+FILM_CONTEXT = re.compile(
+    r"\b(movies?|films?|cinema|a24|directors?|watched|tv|shows?|series|episode|scene|cinematography)\b|\((19|20)\d\d\)",
+    re.I,
+)
+
+
+# Titles that are also everyday words or song names need the film context right
+# next to them ("the movie Waves", "Waves (2019)"), not just somewhere in the post.
+COMMON_WORDS = {"waves", "moonlight", "pearl", "y2k", "good-time", "white-noise", "civil-war", "the-witch",
+                "sing-sing", "past-lives", "heretic", "euphoria", "the-farewell", "the-whale", "zola", "minari",
+                "lady-bird", "uncut-gems", "the-lighthouse", "first-cow", "green-room", "enemy", "midsommar"}
+NEAR = 60
+
+
 def mentions(film_id, title, text):
-    pattern = r"\b" + re.escape(title.lower()) + r"\b"
-    if film_id == "the-witch":
-        pattern = r"\bthe v?vitch\b|\bthe witch\b"
-    if not re.search(pattern, text.lower()):
+    """True when `text` names this A24 title as a film (see datasheet §4)."""
+    if not FILM_CONTEXT.search(text):
         return False
-    collision = COLLISIONS.get(film_id)
-    if collision and re.search(collision, text.lower()):
-        # Only a collision if the title never appears outside the collision phrase.
-        stripped = re.sub(collision, " ", text.lower())
-        return bool(re.search(pattern, stripped))
-    return True
+    # Case-sensitive: "Good Time" the film, not "a good time".
+    variants = [title]
+    if film_id == "the-witch":
+        variants = ["The Witch", "The VVitch"]
+    for v in variants:
+        for m in re.finditer(r"\b" + re.escape(v) + r"\b", text):
+            before = text[max(0, m.start() - 12):m.start()].lower()
+            after = text[m.end():m.end() + 12].lower()
+            # Song credits: "Moonlight by Ariana Grande", "Waves - Kanye", "by X - Pearl".
+            if re.match(r"\s*(by\b|-|–|—)", after) or re.search(r"(\bby|-|–|—)\s*[\"']?$", before):
+                continue
+            if film_id in COMMON_WORDS and not FILM_CONTEXT.search(text[max(0, m.start() - NEAR):m.end() + NEAR]):
+                continue
+            window = text[max(0, m.start() - 40):m.end() + 40].lower()
+            collision = COLLISIONS.get(film_id)
+            if collision and re.search(collision, window):
+                continue
+            return True
+    return False
 
 
 def comments(post_id):
@@ -144,8 +172,9 @@ SCREEN = re.compile(r"\b(movies?|films?|cinema|a24|director)\b", re.I)
 
 
 def main():
+    dry_run = "--count-only" in sys.argv  # match and report coverage, fetch nothing
     films = {i: t for i, t in catalog().items() if t.lower() not in AMBIGUOUS}
-    threads, general = {}, []
+    threads, general, samples = {}, [], {}
     with (HERE / "posts.jsonl").open() as f:
         for line in f:
             p = json.loads(line)
@@ -153,6 +182,8 @@ def main():
                 continue
             text = f"{p['title']}\n{p.get('selftext') or ''}"
             hit = [fid for fid, title in films.items() if title.lower() in text.lower() and mentions(fid, title, text)]
+            if hit and dry_run:
+                samples.setdefault(hit[0], []).append(p["title"])
             base = {"post_id": p["id"], "title": p["title"], "text": (p.get("selftext") or "")[:1500],
                     "created_utc": p.get("created_utc"), "num_comments": p.get("num_comments", 0)}
             if hit:
@@ -170,6 +201,13 @@ def main():
         {"titles_total": len(catalog()), "titles_searchable": len(films), "titles_mentioned": len(per_film),
          "threads_per_title": dict(sorted(per_film.items(), key=lambda x: -x[1]))}, indent=1))
     print(f"{len(per_film)} of {len(films)} searchable A24 titles appear in music requests")
+    if dry_run:
+        rng = random.Random(1)
+        for fid, n in sorted(per_film.items(), key=lambda x: -x[1])[:15]:
+            print(f"\n== {fid}: {n}")
+            for t in rng.sample(samples[fid], min(4, len(samples[fid]))):
+                print("   ", t[:110])
+        return
 
     out = []
     for n, t in enumerate(sorted(threads.values(), key=lambda t: t["post_id"]), 1):

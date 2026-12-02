@@ -35,4 +35,6 @@ export const THEMES: Record<string, string> = {
   heretic: "faith versus doubt, control dressed as reason, two young women outwitting a man who wants to own the truth",
   "the-brutalist": "the immigrant artist's ambition, trauma and survival, art bent by money and power, the cost of the American dream",
   "a-ghost-story": "grief and time, a love that can't let go, impermanence, haunting as waiting",
+  "the-lighthouse": "isolation turning into madness, two men fighting for power, repressed desire, guilt over a buried past, myth and forbidden knowledge",
+  "c-mon-c-mon": "an adult and a child learning to listen to each other, the tiring work of care, a family strained by mental illness, facing an unknown future",
 };

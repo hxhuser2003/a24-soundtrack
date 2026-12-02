@@ -4,6 +4,8 @@ import type OpenAI from "openai";
 import * as z from "zod/v4";
 import type { Film } from "./films";
 import { streamWithTools } from "./llm";
+import { checkLyrics } from "./lyrics";
+import { stripProblems, whyProblems } from "./reasons";
 import {
   artistTopTracks,
   CandidatePool,
@@ -14,7 +16,6 @@ import {
 } from "./tools";
 
 const TARGET_TRACKS = 15;
-const MIN_TRACKS = 10;
 
 // Latency experiments (docs/roadmap.md P11-P13), off by default:
 // EXP_MAX_ROUNDS caps the turns, EXP_SHORT_OUTPUT=1 asks for a shorter portrait
@@ -29,6 +30,9 @@ const PLAN_EXECUTE = process.env.EXP_PLAN_EXECUTE === "1";
 // EXP_COMPACT_TOOLS=1: tool results as short "id | title — artist" lines
 // instead of JSON, so later turns read fewer tokens (roadmap P15).
 const COMPACT_TOOLS = process.env.EXP_COMPACT_TOOLS === "1";
+// EXP_LYRICS=1: a check_lyrics tool so a theme pick can be checked against
+// what the song is actually about (M5, roadmap P5).
+const LYRICS = process.env.EXP_LYRICS === "1";
 
 export type AgentEvent =
   | { type: "thinking"; round: number }
@@ -53,7 +57,8 @@ export type AgentEvent =
       prefetchSeconds: number;
       turnSeconds: number[];
     }
-  | { type: "error"; message: string };
+  // needKey: the shared key can't serve this run; the visitor may add their own.
+  | { type: "error"; message: string; needKey?: boolean };
 
 // Where a pick came from, shown on each track so the reasoning is visible:
 // the films' core themes, their visual world, the visitor's answers, the films'
@@ -69,7 +74,8 @@ const Axes = z.object({
   acoustic_to_electronic: z.number(),
   warm_to_cold: z.number(),
   still_to_restless: z.number(),
-  nostalgic_to_now: z.number(),
+  // Optional: an older cached result or a model that skips it still shows the other three.
+  intimate_to_epic: z.number().optional(),
 });
 
 // The playlist is written as text, one JSON object per line, so it can be
@@ -89,7 +95,7 @@ function tools(): OpenAI.ChatCompletionTool[] {
   return [
     fn(
       "search_tracks",
-      "Search the music catalog for a specific song, e.g. 'Hello Stranger Barbara Lewis' (title and artist). Results flag exact: true when both match; if none is exact, the song you meant isn't in the catalog, so don't pick a near-miss in its place.",
+      "Search the music catalog for a specific song using its title and artist. Results flag exact: true when both match; if none is exact, the song you meant isn't in the catalog, so don't pick a near-miss in its place.",
       { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
     ),
     fn(
@@ -102,6 +108,15 @@ function tools(): OpenAI.ChatCompletionTool[] {
       properties: { artist: { type: "string" } },
       required: ["artist"],
     }),
+    ...(LYRICS
+      ? [
+          fn(
+            "check_lyrics",
+            "A short lyrics excerpt for a track id from the pool, to check that a theme pick is really about what the films are about. Use it on theme picks you are unsure of, in parallel.",
+            { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+          ),
+        ]
+      : []),
   ];
 }
 
@@ -125,15 +140,17 @@ ${
       ? "You get exactly one turn of searching: in your first turn, request every search you will need at once (15-25 calls, in parallel). After the results come back, write the playlist."
       : "3. Make several tool calls per turn, in parallel. Aim to write the playlist by your third or fourth turn."
   }
-4. The playlist mixes theme and visual picks first, then you and bridge; at most ${MAX_SCORE_PICKS} score picks. No artist more than twice.
+${LYRICS ? "Before writing, check_lyrics on theme picks whose lyrics you are not sure of; drop a pick whose lyrics are about something else.\n" : ""}4. The playlist mixes theme and visual picks first, then you and bridge; at most ${MAX_SCORE_PICKS} score picks. No artist more than twice.
 
 When you have enough candidates, stop calling tools and write the playlist as plain text: one JSON object per line, nothing else, no code fences.
-First line: {"profile": {"archetype": "2-6 word evocative name", "tagline": "one punchy line", "portrait": "${PORTRAIT_WORDS} words, second person, specific and a little uncanny", "axes": {"acoustic_to_electronic": 0-100, "warm_to_cold": 0-100, "still_to_restless": 0-100, "nostalgic_to_now": 0-100}}}
+First line: {"profile": {"archetype": "2-6 word evocative name", "tagline": "one punchy line", "portrait": "${PORTRAIT_WORDS} words, second person, specific and a little uncanny", "axes": {"acoustic_to_electronic": 0-100, "warm_to_cold": 0-100, "still_to_restless": 0-100, "intimate_to_epic": 0-100}}}
+On each axis, 0 = the first word and 100 = the second Judge the sound of the playlist: intimate_to_epic 0 = whispered and close-up, 100 = huge and cinematic.
 Then exactly ${TARGET_TRACKS} lines, best first: {"id": "a track id", "signal": "theme|visual|you|score|bridge", "why": "one short sentence to the listener"}
 Signals: theme = its lyrics and mood are about what the films are about; visual = matches the films' look and the culture around them; you = driven by their answers; score = from the films' own music; bridge = connects several.
 
 Only track ids from the soundtracks list or returned by a tool are valid; anything else is thrown away.
-Write archetype, tagline, portrait and every "why" in English; each why at most ${WHY_WORDS} words. Tone: perceptive, warm, a little uncanny, never generic.`;
+Write archetype, tagline, portrait and every "why" in English; each why at most ${WHY_WORDS} words. Tone: perceptive, warm, a little uncanny, never generic.
+A "why" says what the listener will hear and feel (sound, mood, texture) and which of their titles it connects to. Don't retell a song's lyrics or story, and don't state facts about it (what it is about, its year or era, who sings on it). Name only titles they picked.`;
 }
 
 function userPrompt(films: Film[], moment: string, onRepeat: string, request?: string, soundtracks = ""): string {
@@ -178,7 +195,10 @@ function parseLine(line: string): unknown {
 }
 
 // Enforces the whitelist and diversity rules in code, pick by pick, as the
-// playlist streams in (ADR-0002, ADR-0006).
+// playlist streams in (ADR-0002, ADR-0006). It also checks each "why": a
+// reason that names a title the visitor didn't pick, or a repeat song they
+// didn't give, is rejected while a repair round is left (strict), and has
+// that clause stripped on the last turn.
 class PickCollector {
   private perArtist = new Map<string, number>();
   private seenTitles = new Set<string>();
@@ -186,10 +206,13 @@ class PickCollector {
   private seedPicks = 0;
   count = 0;
   rejected = 0;
+  badReasons = 0;
 
   constructor(
     private pool: CandidatePool,
     private seed: string,
+    private visitor: { films: Film[]; moment: string; onRepeat: string },
+    private strict: boolean,
   ) {}
 
   add(p: z.infer<typeof PickLine>): (Candidate & { why: string; signal: Signal }) | null {
@@ -199,16 +222,26 @@ class PickCollector {
       this.rejected++;
       return null;
     }
+    const ctx = { picked: this.visitor.films, onRepeat: this.visitor.onRepeat, track: c, artists: this.pool.artists() };
+    const problems = whyProblems(p.why, ctx);
+    if (problems.length > 0 && this.strict) {
+      this.badReasons++;
+      return null;
+    }
+    const why = stripProblems(p.why, problems, ctx);
+    // With both questions skipped, nothing can come "from your answers".
+    const answered = !!(this.visitor.moment.trim() || this.visitor.onRepeat.trim());
+    const signal: Signal = p.signal === "you" && !answered ? "bridge" : p.signal;
     const artistKey = c.artist.toLowerCase();
     const titleKey = `${c.title}|${c.artist}`.toLowerCase();
     if (this.seenTitles.has(titleKey) || (this.perArtist.get(artistKey) ?? 0) >= 2) return null;
-    if (p.signal === "score" && ++this.scorePicks > MAX_SCORE_PICKS) return null;
+    if (signal === "score" && ++this.scorePicks > MAX_SCORE_PICKS) return null;
     // Echoing the artist they named is free; allow it once, not as filler.
     if (this.seed && this.seed.includes(artistKey) && ++this.seedPicks > 1) return null;
     this.seenTitles.add(titleKey);
     this.perArtist.set(artistKey, (this.perArtist.get(artistKey) ?? 0) + 1);
     this.count++;
-    return { ...c, why: p.why, signal: p.signal };
+    return { ...c, why, signal };
   }
 }
 
@@ -226,7 +259,7 @@ export async function runAgent(
   const lines: string[] = [];
   soundtracks.forEach((r, i) => {
     const n = "albums" in r && r.albums ? r.albums.reduce((s, a) => s + a.tracks.length, 0) : 0;
-    emit({ type: "tool", name: "get_soundtrack", args: { film_id: input.films[i].id }, summary: n ? `${n} tracks` : "not in catalog" });
+    emit({ type: "tool", name: "get_soundtrack", args: { film_id: input.films[i].id }, summary: n ? `${n} tracks` : "no full soundtrack found" });
     if (!("albums" in r) || !r.albums) return;
     for (const a of r.albums) {
       lines.push(`${input.films[i].title}: ${a.album}`);
@@ -244,18 +277,25 @@ export async function runAgent(
   ];
   let toolCalls = 0;
   const turnSeconds: number[] = [];
-  const maxRounds = PLAN_EXECUTE ? 2 : MAX_ROUNDS;
+  // Plan-execute: search once, then write. If that playlist comes up short
+  // (small models often search too little), one more search turn and a final
+  // write turn repair it instead of failing the run.
+  const maxRounds = PLAN_EXECUTE ? 4 : MAX_ROUNDS;
   const seed = input.onRepeat.toLowerCase();
+  // Bad reasons get one repair round at most; after that they are stripped.
+  let reasonRepairUsed = false;
 
   for (let round = 1; round <= maxRounds; round++) {
     const last = round === maxRounds;
-    if (last && round > 1) {
+    const writeOnly = last || (PLAN_EXECUTE && round === 2);
+    if (writeOnly && round > 1) {
       messages.push({ role: "user", content: "That's all the searching. Write the playlist now, in the line format." });
     }
     emit({ type: "thinking", round });
 
     // Picks are validated and shown as each line of the playlist arrives.
-    const picks = new PickCollector(pool, seed);
+    // The last turn has no repair round after it, so bad reasons are stripped there.
+    const picks = new PickCollector(pool, seed, input, !last && !reasonRepairUsed);
     let profileSent = false;
     let buffer = "";
     const onLine = (line: string) => {
@@ -277,7 +317,7 @@ export async function runAgent(
 
     const turnStart = Date.now();
     const reply = await streamWithTools(messages, toolDefs, {
-      toolChoice: last ? "none" : "auto",
+      toolChoice: writeOnly ? "none" : "auto",
       note: (text) => emit({ type: "note", text }),
       onText: (chunk) => {
         buffer += chunk;
@@ -295,14 +335,15 @@ export async function runAgent(
 
     const calls = (reply.tool_calls ?? []).filter((c) => c.type === "function");
     if (calls.length === 0) {
-      if (profileSent && picks.count >= MIN_TRACKS) {
+      if (profileSent && picks.count === TARGET_TRACKS) {
         emit({ type: "done", rounds: round, toolCalls, poolSize: pool.size, rejected: picks.rejected, prefetchSeconds, turnSeconds });
         return;
       }
+      if (picks.badReasons > 0) reasonRepairUsed = true;
       messages.push({
         role: "user",
         content: profileSent
-          ? `Only ${picks.count} picks were usable (${picks.rejected} ids weren't from the soundtracks list or a tool; others broke the two-per-artist or ${MAX_SCORE_PICKS}-score-pick rule). Search for more, then write the whole playlist again.`
+          ? `Only ${picks.count} picks were usable (${picks.rejected} ids weren't from the soundtracks list or a tool${picks.badReasons ? `; ${picks.badReasons} "why" lines named a title they didn't pick or a repeat song they didn't give` : ""}; others broke the two-per-artist or ${MAX_SCORE_PICKS}-score-pick rule). Search for more, then write the whole playlist again.`
           : "Use the tools, then write the playlist in the line format.",
       });
       continue;
@@ -335,6 +376,12 @@ export async function runAgent(
             const r = await artistTopTracks(str("artist"), pool);
             summary = "tracks" in r && r.tracks ? `${r.tracks.length} tracks` : "not found";
             result = COMPACT_TOOLS && "tracks" in r && r.tracks ? r.tracks.map((t) => `${t.id} | ${t.title}`).join("\n") : r;
+            break;
+          }
+          case "check_lyrics": {
+            const r = await checkLyrics(pool.get(str("id")));
+            summary = "error" in r ? "unknown id" : !r.found ? "no lyrics found" : "instrumental" in r ? "instrumental" : `${r.title} — ${r.artist}`;
+            result = r;
             break;
           }
           default:

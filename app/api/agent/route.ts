@@ -1,6 +1,6 @@
 import { runAgent, type AgentEvent } from "../../../lib/agent";
 import { FILM_BY_ID, type Film } from "../../../lib/films";
-import { describeProvider, LLMError } from "../../../lib/llm";
+import { acceptsUserKey, describeProvider, LLMError, withUserKey } from "../../../lib/llm";
 import { rateLimited } from "../../../lib/ratelimit";
 import { cacheKey, getCached, putCached } from "../../../lib/result-cache";
 
@@ -15,6 +15,24 @@ const MESSAGES: Record<LLMError["kind"], string> = {
   invalid: "Couldn't read your taste this time. Try again.",
   upstream: "The model call failed. Try again.",
 };
+
+// When the visitor brought their own key, these replace the messages above.
+const USER_KEY_MESSAGES: Partial<Record<LLMError["kind"], string>> = {
+  auth: "That Gemini API key was rejected. Check it and try again.",
+  rate: "Your key's free Gemini quota is used up for now. Try again later.",
+};
+
+// When the shared key fails for these reasons, the visitor's own key would help.
+const NEEDS_KEY: LLMError["kind"][] = ["config", "auth", "rate"];
+
+// A Gemini key from the page, or undefined. Only its shape is checked here.
+// Ignored when the server doesn't run on Gemini: such a header must not skip
+// the rate limit for a key that is never used.
+function visitorKey(req: Request): string | undefined {
+  if (!acceptsUserKey()) return undefined;
+  const key = req.headers.get("x-gemini-key")?.trim();
+  return key && /^[\w.-]{20,200}$/.test(key) ? key : undefined;
+}
 
 // Streams the agent's progress as newline-delimited JSON, one AgentEvent per line.
 export async function POST(req: Request) {
@@ -31,9 +49,16 @@ export async function POST(req: Request) {
   };
   const key = cacheKey({ filmIds: films.map((f) => f.id), moment: input.moment, onRepeat: input.onRepeat });
   const cached = body.fresh ? null : getCached(key);
-  // Cached replays are free, so only real runs count against the rate limit.
-  if (!cached && rateLimited(req)) {
-    return Response.json({ error: "Daily limit reached. Come back tomorrow." }, { status: 429 });
+  const ownKey = visitorKey(req);
+  // Cached replays are free, and visitors on their own key spend their own
+  // quota, so only real runs on the shared key count against the rate limit.
+  if (!cached && !ownKey && rateLimited(req)) {
+    return Response.json(
+      acceptsUserKey()
+        ? { error: "The free demo limit for today is used up. Add your own Gemini API key to keep going.", needKey: true }
+        : { error: "The free demo limit for today is used up. Try again tomorrow." },
+      { status: 429 },
+    );
   }
 
   const encoder = new TextEncoder();
@@ -60,12 +85,26 @@ export async function POST(req: Request) {
       }
       const started = Date.now();
       try {
-        await runAgent(input, emit);
+        await withUserKey(ownKey, () => runAgent(input, emit));
         putCached(key, events);
       } catch (error) {
         if (error instanceof LLMError) {
-          console.error(`[${describeProvider()}] ${error.kind}: ${error.message}`);
-          emit({ type: "error", message: MESSAGES[error.kind] });
+          console.error(`[${describeProvider()}${ownKey ? ", visitor key" : ""}] ${error.kind}: ${error.message}`);
+          const needKey = acceptsUserKey() && NEEDS_KEY.includes(error.kind);
+          if (ownKey) {
+            emit({ type: "error", message: USER_KEY_MESSAGES[error.kind] ?? MESSAGES[error.kind], needKey: error.kind === "auth" });
+          } else if (needKey) {
+            emit({
+              type: "error",
+              message:
+                error.kind === "rate"
+                  ? "The demo's free Gemini quota is used up for now. Add your own free Gemini API key to keep going."
+                  : "The demo can't reach the model right now. Add your own free Gemini API key to keep going.",
+              needKey: true,
+            });
+          } else {
+            emit({ type: "error", message: MESSAGES[error.kind] });
+          }
         } else {
           console.error(error);
           emit({ type: "error", message: "Something went wrong. Try again." });

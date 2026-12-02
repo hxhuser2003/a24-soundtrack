@@ -33,6 +33,11 @@ export class CandidatePool {
   get size(): number {
     return this.byId.size;
   }
+
+  // Every artist name in the pool, for checking the "why" lines.
+  artists(): Set<string> {
+    return new Set([...this.byId.values()].map((c) => c.artist));
+  }
 }
 
 const TIMEOUT = 10_000;

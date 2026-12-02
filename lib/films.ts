@@ -367,8 +367,41 @@ export const FILMS: Film[] = [
     .sort((a, b) => b.year - a.year)
     .map((f) => {
       const [color, ink] = paletteFor(f.id);
-      return { ...f, kind: "film" as const, color, ink };
+      // EXP_THEMES_ALL=1: catalog titles get their written themes too (roadmap P4).
+      const themes = process.env.EXP_THEMES_ALL === "1" ? THEMES[f.id] : undefined;
+      return { ...f, kind: "film" as const, color, ink, ...(themes ? { themes } : {}) };
     }),
 ];
 
 export const FILM_BY_ID = new Map(FILMS.map((f) => [f.id, f]));
+
+// Search key: no accents, apostrophes or punctuation, so "cmon cmon" finds
+// "C'mon C'mon" and "andre" finds "André Is an Idiot".
+function searchKey(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+// Titles matching a search, best first: exact title, then titles that start
+// with the query, then the rest in catalog order. A year matches too.
+export function searchFilms(query: string): Film[] {
+  const q = searchKey(query);
+  if (!q) return FILMS;
+  const rank = (f: Film): number => {
+    const t = searchKey(f.title);
+    if (t === q || String(f.year) === q) return 0;
+    if (t.startsWith(q)) return 1;
+    if (` ${t} `.includes(` ${q}`)) return 2;
+    if (t.includes(q) || t.replace(/ /g, "").includes(q.replace(/ /g, ""))) return 3;
+    return -1;
+  };
+  return FILMS.map((f) => ({ f, r: rank(f) }))
+    .filter((x) => x.r >= 0)
+    .sort((a, b) => a.r - b.r)
+    .map((x) => x.f);
+}

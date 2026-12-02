@@ -17,7 +17,7 @@ const Profile = z.object({
       acoustic_to_electronic: z.number().describe("0 = fully acoustic, 100 = fully electronic"),
       warm_to_cold: z.number().describe("0 = warm, 100 = cold"),
       still_to_restless: z.number().describe("0 = still, 100 = restless"),
-      nostalgic_to_now: z.number().describe("0 = nostalgic, 100 = of-the-moment"),
+      intimate_to_epic: z.number().describe("0 = intimate, close-up sound, 100 = epic, cinematic sound"),
     })
     .describe("Each value is an integer from 0 to 100"),
   tracks: z.array(

@@ -19,7 +19,7 @@ async function lyricsFor(c: Candidate): Promise<string | null> {
   let text: string | null = null;
   try {
     const res = await fetch(`https://lrclib.net/api/search?${params}`, {
-      headers: { "User-Agent": "score-of-you/0.1 (student project)" },
+      headers: { "User-Agent": "afterimage/0.1 (student project)" },
       signal: AbortSignal.timeout(10_000),
     });
     const hits = res.ok ? ((await res.json()) as LrcResult[]) : [];

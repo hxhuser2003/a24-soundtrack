@@ -3,18 +3,21 @@ archive, oldest first, 100 per request. Time-ordered paging is the archive's
 fast path (title search is slow and times out), and one pass gives both the
 A24 test threads and the general dev threads; film matching happens locally.
 
-    python3 evals/reddit/fetch_posts.py     # resumable; appends to posts.jsonl
+    python3 evals/reddit/fetch_posts.py         # r/ifyoulikeblank -> posts.jsonl (resumable)
+    python3 evals/reddit/fetch_posts.py A24     # r/A24 -> posts-a24.jsonl
 
 ~2,500 requests at one every 2 s: roughly 1.5-2 hours, ~90 MB.
 """
-import json, time, urllib.parse, urllib.request
+import json, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 
 # Identify ourselves; the archive rejects the default Python user agent.
-USER_AGENT = "score-of-you-research/0.1 (student project; one request every few seconds)"
+USER_AGENT = "afterimage-research/0.1 (student project; one request every few seconds)"
 
 HERE = Path(__file__).parent
-OUT = HERE / "posts.jsonl"
+# Optional first argument: another subreddit (default r/ifyoulikeblank).
+SUBREDDIT = sys.argv[1] if len(sys.argv) > 1 else "ifyoulikeblank"
+OUT = HERE / ("posts.jsonl" if SUBREDDIT == "ifyoulikeblank" else f"posts-{SUBREDDIT.lower()}.jsonl")
 API = "https://arctic-shift.photon-reddit.com/api/posts/search"
 FIELDS = "id,title,selftext,num_comments,score,created_utc,link_flair_text"
 START = 1356998400  # 2013-01-01, A24's first release
@@ -32,7 +35,7 @@ def last_seen():
 
 
 def page(after):
-    q = urllib.parse.urlencode({"subreddit": "ifyoulikeblank", "after": after, "limit": 100,
+    q = urllib.parse.urlencode({"subreddit": SUBREDDIT, "after": after, "limit": 100,
                                 "sort": "asc", "fields": FIELDS})
     for attempt in range(5):
         try:
