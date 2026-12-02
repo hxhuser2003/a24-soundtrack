@@ -31,17 +31,24 @@ npm install
 
 This takes a minute or two and creates a `node_modules` folder.
 
-## 4. Add your Gemini API key
+## 4. Add a Gemini API key
 
-1. Go to [Google AI Studio](https://aistudio.google.com/apikey), sign in with a Google account, and click **Create API key**. Copy the key (it usually starts with `AIza` or `AQ.`).
-2. Make your own settings file from the example:
+API keys are never committed to this repository, so the server needs one in a local file.
+
+**If the project owner sent you a key** (privately, not through GitHub), use it here. When its free quota runs out, the page shows a **Use your own Gemini API key** box: paste your own key there and the run starts again on your quota (see step 7). You don't need your own key until then.
+
+**Otherwise, use your own key:** go to [Google AI Studio](https://aistudio.google.com/apikey), sign in with a Google account, and click **Create API key**. Copy the key (it usually starts with `AIza` or `AQ.`).
+
+Then:
+
+1. Make your own settings file from the example:
 
    ```bash
    cp .env.example .env.local
    ```
 
    On Windows (Command Prompt), use `copy .env.example .env.local`.
-3. Open `.env.local` in any text editor and paste your key after the equals sign:
+2. Open `.env.local` in any text editor and paste the key after the equals sign:
 
    ```
    GEMINI_API_KEY=...your key...
