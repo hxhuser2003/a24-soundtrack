@@ -37,7 +37,9 @@ API keys are never committed to this repository, so the server needs one in a lo
 
 **If the project owner sent you a key** (privately, not through GitHub), use it here. When its free quota runs out, the page shows a **Use your own Gemini API key** box: paste your own key there and the run starts again on your quota (see step 7). You don't need your own key until then.
 
-**Otherwise, use your own key:** go to [Google AI Studio](https://aistudio.google.com/apikey), sign in with a Google account, and click **Create API key**. Copy the key (it usually starts with `AIza` or `AQ.`).
+**Otherwise, use your own key.** Any Gemini API key works. A free-tier key is enough, and it's what we recommend.
+
+To get a free key: go to [Google AI Studio](https://aistudio.google.com/apikey), sign in with a Google account, and click **Create API key**. Copy the key (it usually starts with `AIza` or `AQ.`).
 
 Then:
 
