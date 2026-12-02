@@ -802,6 +802,23 @@ Two changes followed:
 
 **Slider.** A prompt line now says 0 = the first word and 100 = the second. "Nostalgic ↔ Now" still came out at 65–85 in every run. The model seems to read it as "how recent is the music", and most picks are from after 2015, so the axis wording itself is ambiguous.
 
+**Eval after these changes (vibe-dev, `p14-repair-reasons-exact15-r3`).** P14 on, with the repair turn, the reason check, the sound-first reason line, the Intimate/Epic axis and two keys.
+
+| | P14 (Nov) | r3 (Dec 1) |
+|---|---|---|
+| Complete | 12/12 | 11/12 |
+| Hit@15 | 8.33% | 7.88% |
+| Coverage | 78.3% | 75% |
+| Modern share | 59.4% (fail) | 59% (fail) |
+| p50 / p90 | 21.0 s / 28.8 s | 24 s / 57 s |
+| Max calls | 5 | 5 |
+
+- The drop of 0.45 points in Hit@15 is well inside the 3-point noise band; this is not a regression signal. The run is not a clean pairing either.
+- **Models:** the large models were busy or out of quota, so the second half of the items ran mostly on `gemini-3.5-flash-lite` (5-10 s per item). Per-item models are not recorded.
+- **The one failure:** Notting Hill ran out of turns even with the repair turn, on the small model.
+- **Second key:** the log showed "quota reached on one key, re-ranking keys" twice, so it was used live for the first time.
+- **Two earlier labels are invalid** (`p14-repair-reasons-exact15` and `-r2`). Node TLS failed (ADR-0022) and no model call went out; both are kept unchanged and excluded.
+
 ## 11. To do
 
 Open work lives in [roadmap.md](roadmap.md); finished work in the [CHANGELOG](../CHANGELOG.md). One item tracked there as P10:
