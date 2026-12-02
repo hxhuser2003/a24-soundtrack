@@ -97,6 +97,20 @@ The free Gemini tier allows about 20 requests per model per day. One run uses 2 
 
 The page talks to a tool-calling agent (`app/api/agent/route.ts` → `lib/agent.ts`) and streams its progress live.
 
+These screenshots come from one real run on November 25, 2026, not from a cached result. The picks were Aftersun, Eighth Grade, Lady Bird, Minari and Past Lives.
+
+**Pick five titles.**
+
+![Picking five A24 titles from the grid](docs/screenshots/1-pick.jpg)
+
+**Watch the agent work.** Soundtracks load first, then each catalog lookup shows up live. When a model is busy, the switch to the next one shows up too.
+
+![The agent's live steps: soundtrack pulls, catalog lookups and model switches](docs/screenshots/2-agent-steps.jpg)
+
+**Get the playlist.** On the left is the taste card. On the right, each song has a reason and a label for where it came from. The fourth slider on the card was "Nostalgic ↔ Now" at the time; it is now "Intimate ↔ Epic".
+
+![The result: taste card on the left, songs with reasons and source labels on the right](docs/screenshots/3-playlist.jpg)
+
 1. **Soundtracks first.** The five titles' soundtracks are fetched before the first model call.
 2. **Search.** The model asks the Deezer catalog (`lib/tools.ts`) for the songs it has in mind:
    - `search_tracks` confirms a specific song;
