@@ -7,6 +7,10 @@ All notable changes to Afterimage (formerly Score of You). Format follows [Keep 
 
 ## [Unreleased]
 
+### December 3 — plan/execute (P14) on by default
+
+- The agent requests its catalog searches together in one turn, then writes, unless `EXP_PLAN_EXECUTE=0`. The website, the evaluator and fresh clones now run the same loop; before this, only launches that set the variable used it.
+
 ### December 3 — evaluation harness follows the product length
 
 - The live evaluator and judge now use the current playlist length (10) instead of a hard-coded 15; results record their target length.

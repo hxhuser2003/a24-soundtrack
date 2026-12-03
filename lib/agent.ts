@@ -28,9 +28,10 @@ const MAX_ROUNDS = Number(process.env.EXP_MAX_ROUNDS ?? 6);
 const SHORT_OUTPUT = process.env.EXP_SHORT_OUTPUT === "1";
 const PORTRAIT_WORDS = SHORT_OUTPUT ? "40-60" : "60-90";
 const WHY_WORDS = SHORT_OUTPUT ? 12 : 20;
-// EXP_PLAN_EXECUTE=1: one turn that requests every search at once, then the
-// playlist (LLMCompiler / ReWOO style; roadmap P14).
-const PLAN_EXECUTE = process.env.EXP_PLAN_EXECUTE === "1";
+// Plan/execute (roadmap P14, on by default since December 3): one turn that
+// requests every search at once, then the playlist (LLMCompiler / ReWOO
+// style). EXP_PLAN_EXECUTE=0 restores the free multi-round loop.
+const PLAN_EXECUTE = process.env.EXP_PLAN_EXECUTE !== "0";
 // EXP_COMPACT_TOOLS=1: tool results as short "id | title — artist" lines
 // instead of JSON, so later turns read fewer tokens (roadmap P15).
 const COMPACT_TOOLS = process.env.EXP_COMPACT_TOOLS === "1";

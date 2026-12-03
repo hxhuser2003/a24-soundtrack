@@ -126,7 +126,7 @@ These screenshots come from one real run on November 25, 2026, not from a cached
    - `related_artists` finds "fans of X also play Y" neighbours;
    - `artist_top_tracks` returns an artist's most-played songs.
 
-   With `EXP_PLAN_EXECUTE=1` (set in `.env.example`) it requests catalog searches together. Guided lyrics gets a tool turn before writing, within the existing four-round budget.
+   By default it requests all its catalog searches together in one turn, then writes (plan/execute; set `EXP_PLAN_EXECUTE=0` to turn this off). Guided lyrics gets a tool turn before writing, within the existing four-round budget.
 3. **Check lyrical themes.** By default the model is asked to query up to three vocal theme candidates in parallel. Full title/artist matches return short excerpts; missing results never establish lyrical meaning. Set `EXP_LYRICS=0` to opt out.
 4. **Listening moment.** If you pick one of the six moments (commuting, 3 a.m., running, working, driving at night, cooking), the model gets soft guidance for it, such as a steady beat for running. It is a preference, not a measured BPM. Set `EXP_SCENE_GUIDANCE=0` to send the label alone.
 5. **Grounded choice.** Every track a tool returns gets an id, and the final picks may only use those ids. The code enforces this, so the app can't recommend a song that doesn't exist.
@@ -170,4 +170,4 @@ Quality is measured against a frozen set of real fan playlists for A24 titles (1
 ## Before putting it online
 
 - The rate limiter and result cache live in server memory (30 runs per day per IP). On serverless hosting they reset often; use a shared store such as Upstash for a public deployment.
-- To deploy on [Vercel](https://vercel.com), import the repository and add `GEMINI_API_KEY`, optionally `GEMINI_API_KEY_2`, and `EXP_PLAN_EXECUTE=1` under *Environment Variables*.
+- To deploy on [Vercel](https://vercel.com), import the repository and add `GEMINI_API_KEY` and optionally `GEMINI_API_KEY_2` under *Environment Variables*.

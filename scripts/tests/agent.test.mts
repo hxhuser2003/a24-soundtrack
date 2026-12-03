@@ -94,7 +94,7 @@ function runScripted(script: string, env: Record<string, string> = {}) {
     console.log(JSON.stringify({rounds: done?.rounds, tracks}));
   `);
   try {
-    const child = spawnSync(process.execPath, ['--import', preload, '--import', resolve('node_modules/tsx/dist/loader.mjs'), main], {encoding:'utf8', timeout:15000, env: {...process.env, ...env}});
+    const child = spawnSync(process.execPath, ['--import', preload, '--import', resolve('node_modules/tsx/dist/loader.mjs'), main], {encoding:'utf8', timeout:15000, env: {...process.env, EXP_PLAN_EXECUTE: '0', ...env}}); // these scripts model the free multi-round loop
     assert.equal(child.status, 0, child.stderr);
     return JSON.parse(child.stdout) as {rounds: number; tracks: {why: string; signal: string}[]};
   } finally { rmSync(dir, {recursive:true, force:true}); }

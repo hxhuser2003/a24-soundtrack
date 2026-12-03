@@ -1013,6 +1013,12 @@ After the tradeoff was explained, the owner explicitly accepted C on December 3.
 - The source fingerprint is now the full local import closure of the harness (14 files today, including `lib/playlist.ts`, `lib/reasons.ts`, both lyric helpers and `lib/scene-guidance.ts`) plus `package-lock.json`. The run identity also binds the Node version, the target length and the number of server key slots (never key values). Any change starts a new baseline; old checkpoints cannot be resumed into it.
 - No API calls were made. 42 offline tests and the TypeScript check pass. No current-product benchmark has run yet.
 
+## December 3 — plan/execute (P14) becomes the code default
+
+- Owner decision: `lib/agent.ts` now enables plan/execute unless `EXP_PLAN_EXECUTE=0`. Before this, the local website had it on (through `.env.development.local`) while the evaluator, which reads only `.env.local`, had it off, so live-eval numbers did not describe the website loop.
+- This is a product choice. The isolated P14 run (12/12 exact-15, December 1 table) did not pass the original adoption rule, and the combined ten-track product has not been benchmarked with it yet.
+- The source fingerprint changes with this edit, so any later live run starts a new baseline. 42 offline tests and the TypeScript check pass; no API calls were made.
+
 ## 11. To do
 
 Open work lives in [roadmap.md](roadmap.md); finished work in the [CHANGELOG](../CHANGELOG.md). One item tracked there as P10:
