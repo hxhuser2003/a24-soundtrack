@@ -87,6 +87,7 @@ const T = {
     search_tracks: (a: Record<string, string>) => `Looking up “${a.query}”`,
     related_artists: (a: Record<string, string>) => `Who else ${a.artist} fans play`,
     artist_top_tracks: (a: Record<string, string>) => `${a.artist}'s most-played`,
+    check_lyrics: (song: string) => `Reading the lyrics of ${song}`,
   },
   stats: (s: Stats) =>
     `Built by an agent in ${s.rounds} turns and ${s.toolCalls} catalog calls, choosing from ${s.poolSize} real tracks.`,
@@ -330,6 +331,10 @@ export default function Home() {
   function toolLine(e: Extract<AgentEvent, { type: "tool" }>): string | null {
     if (e.name === "get_soundtrack") {
       return /^\d+ tracks$/.test(e.summary) ? `${T.log.get_soundtrack(e.args)} → ${e.summary}` : T.log.noSoundtrack(e.args);
+    }
+    // Lyric checks name the song only when lyrics were found; misses stay quiet.
+    if (e.name === "check_lyrics") {
+      return /^(unknown id|no lyrics found|instrumental)$/.test(e.summary) ? null : T.log.check_lyrics(e.summary);
     }
     if (/closest match\)$|^no match$|^not found$/.test(e.summary)) return null;
     const label = T.log[e.name as "search_tracks" | "related_artists" | "artist_top_tracks"]?.(e.args);

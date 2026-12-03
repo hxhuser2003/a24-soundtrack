@@ -7,8 +7,9 @@ All notable changes to Afterimage (formerly Score of You). Format follows [Keep 
 
 ## [Unreleased]
 
-### December 3 — own-key link in the header
+### December 3 — own-key link in the header, lyric checks in the live steps
 
+- The live steps (and "How the agent built this") now show each lyric check that found lyrics, as "Reading the lyrics of <song>". Before, these checks ran without a line on screen.
 - The "use your own Gemini key" link moved from the bottom of the questions page to the top right of every page, next to a note that the demo runs on a free shared Gemini key. Saving a key there no longer starts a run; the key is used from the next run on. When a run stops for lack of quota, the key box still opens by itself and restarts the run.
 
 ### December 3 — plan/execute (P14) on by default

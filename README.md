@@ -106,7 +106,7 @@ The free Gemini tier allows about 20 requests per model per day. One run uses 2 
 
 The page talks to a tool-calling agent (`app/api/agent/route.ts` → `lib/agent.ts`) and streams its progress live.
 
-These screenshots come from one real run on November 25, 2026, not from a cached result. They show the earlier 15-song version; screenshots of the current 10-song version will replace them. The picks were Aftersun, Eighth Grade, Lady Bird, Minari and Past Lives.
+These screenshots come from one real run of the 10-song version on December 3, 2026, not from a cached result. The picks were Aftersun, Eighth Grade, Lady Bird, Minari and Past Lives, with the Commuting moment.
 
 **Pick five titles.**
 
@@ -114,9 +114,9 @@ These screenshots come from one real run on November 25, 2026, not from a cached
 
 **Watch the agent work.** Soundtracks load first, then each catalog lookup shows up live. When a model is busy, the switch to the next one shows up too.
 
-![The agent's live steps: soundtrack pulls, catalog lookups and model switches](docs/screenshots/2-agent-steps.jpg)
+![The agent's live steps: top-track and related-artist lookups, then the next turns](docs/screenshots/2-agent-steps.jpg)
 
-**Get the playlist.** On the left is the taste card. On the right, each song has a reason and a label for where it came from. The fourth slider on the card was "Nostalgic ↔ Now" at the time; it is now "Intimate ↔ Epic".
+**Get the playlist.** On the left is the taste card. On the right, each song has a reason and a label for where it came from.
 
 ![The result: taste card on the left, songs with reasons and source labels on the right](docs/screenshots/3-playlist.jpg)
 
