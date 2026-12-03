@@ -22,7 +22,7 @@ import {
 const TARGET_TRACKS = PLAYLIST_TRACKS;
 
 // Latency experiments (docs/roadmap.md P11-P13), off by default:
-// EXP_MAX_ROUNDS caps the turns, EXP_SHORT_OUTPUT=1 asks for a shorter portrait
+// EXP_MAX_ROUNDS caps the turns of the free loop (EXP_PLAN_EXECUTE=0), EXP_SHORT_OUTPUT=1 asks for a shorter portrait
 // and reasons, EXP_REASONING_EFFORT sets the model's thinking level.
 const MAX_ROUNDS = Number(process.env.EXP_MAX_ROUNDS ?? 6);
 const SHORT_OUTPUT = process.env.EXP_SHORT_OUTPUT === "1";
@@ -284,17 +284,19 @@ export async function runAgent(
   let toolCalls = 0;
   const turnSeconds: number[] = [];
   // Plan-execute: search once, then write (guided lyrics gets a tool turn first).
-  // The combined mode keeps the existing four-round budget. If the playlist comes up short
-  // (small models often search too little), one more search turn and a final
-  // write turn repair it instead of failing the run.
-  const maxRounds = PLAN_EXECUTE ? 4 : MAX_ROUNDS;
+  // If the playlist comes up short (small models often search too little), one
+  // more search turn and a final write turn repair it instead of failing the run:
+  // 4 rounds, or 5 with guided lyrics. EXP_MAX_ROUNDS applies only to the free
+  // loop (EXP_PLAN_EXECUTE=0).
+  const firstWriteRound = LYRICS && LYRICS_GUIDANCE === "guided" ? 3 : 2;
+  const maxRounds = PLAN_EXECUTE ? firstWriteRound + 2 : MAX_ROUNDS;
   const seed = input.onRepeat.toLowerCase();
   // Bad reasons get one repair round at most; after that they are stripped.
   let reasonRepairUsed = false;
 
   for (let round = 1; round <= maxRounds; round++) {
     const last = round === maxRounds;
-    const writeOnly = last || (PLAN_EXECUTE && round === (LYRICS && LYRICS_GUIDANCE === "guided" ? 3 : 2));
+    const writeOnly = last || (PLAN_EXECUTE && round === firstWriteRound);
     if (writeOnly && round > 1) {
       messages.push({ role: "user", content: "That's all the searching. Write the playlist now, in the line format." });
     }

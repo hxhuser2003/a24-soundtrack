@@ -10,6 +10,7 @@ All notable changes to Afterimage (formerly Score of You). Format follows [Keep 
 ### December 3 — plan/execute (P14) on by default
 
 - The agent requests its catalog searches together in one turn, then writes, unless `EXP_PLAN_EXECUTE=0`. The website, the evaluator and fresh clones now run the same loop; before this, only launches that set the variable used it.
+- With guided lyrics on, plan/execute now has five rounds (search, lyric checks, write, one repair search, write), so a short playlist can still search again. `EXP_MAX_ROUNDS` applies only to the free loop.
 
 ### December 3 — evaluation harness follows the product length
 

@@ -1017,7 +1017,8 @@ After the tradeoff was explained, the owner explicitly accepted C on December 3.
 
 - Owner decision: `lib/agent.ts` now enables plan/execute unless `EXP_PLAN_EXECUTE=0`. Before this, the local website had it on (through `.env.development.local`) while the evaluator, which reads only `.env.local`, had it off, so live-eval numbers did not describe the website loop.
 - This is a product choice. The isolated P14 run (12/12 exact-15, December 1 table) did not pass the original adoption rule, and the combined ten-track product has not been benchmarked with it yet.
-- The source fingerprint changes with this edit, so any later live run starts a new baseline. 42 offline tests and the TypeScript check pass; no API calls were made.
+- Code review follow-up: with guided lyrics, the four-round budget had no repair search left after the first write, so a nine-track first write could end the run short. Plan/execute now uses five rounds in that case (search, lyrics, write, repair search, write); calls stay under the cap of 6. A new test covers it, and another checks that an unset variable means plan/execute.
+- The source fingerprint changes with this edit, so any later live run starts a new baseline. 43 offline tests and the TypeScript check pass; no API calls were made.
 
 ## 11. To do
 
