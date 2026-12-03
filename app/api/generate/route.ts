@@ -1,3 +1,5 @@
+import { formatListeningMoment } from "../../../lib/scene-guidance";
+import { PLAYLIST_TRACKS } from "../../../lib/playlist";
 import * as z from "zod/v4";
 import { FILM_BY_ID, type Film } from "../../../lib/films";
 import { verifyTrack, type VerifiedTrack } from "../../../lib/itunes";
@@ -6,7 +8,7 @@ import { rateLimited } from "../../../lib/ratelimit";
 
 export const maxDuration = 120;
 
-const TARGET_TRACKS = 15;
+const TARGET_TRACKS = PLAYLIST_TRACKS;
 
 const Profile = z.object({
   archetype: z.string().describe("A 2-6 word evocative name for this listener"),
@@ -59,7 +61,7 @@ function userPrompt(films: Film[], moment: string, onRepeat: string): string {
   return `Their five picks:
 ${list}
 
-When they usually listen: ${moment || "(not answered)"}
+When they usually listen: ${formatListeningMoment(moment) || "(not answered)"}
 A song they have on repeat lately: ${onRepeat || "(not answered)"}
 
 Return a profile with 18 candidate tracks.`;

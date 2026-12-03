@@ -819,6 +819,200 @@ Two changes followed:
 - **Second key:** the log showed "quota reached on one key, re-ranking keys" twice, so it was used live for the first time.
 - **Two earlier labels are invalid** (`p14-repair-reasons-exact15` and `-r2`). Node TLS failed (ADR-0022) and no model call went out; both are kept unchanged and excluded.
 
+## December 1 — fixed-lite P16 generation finished
+
+This isolated study used the **old recommendation version**, fixed `gemini-3.5-flash-lite`, and two existing server keys (slot 2 preferred). It did not import the demo application's new P14 repair, reason checks, prompt or slider changes. Only requested playlist length differed between the two study arms; original and full-chain experiments remain separate.
+
+| Outcome | 15-track arm | 10-track arm |
+|---|---:|---:|
+| Planned first non-quota outcomes recorded | 12/12 | 12/12 |
+| Exact requested-length playlists | 10/12 | 12/12 |
+| Retained short outputs | 12 and 14 tracks | None |
+| Median seconds, successful outputs only | 7.292 (n=10) | 6.379 (n=12) |
+| P90 seconds, successful outputs only | 11.586 | 9.850 |
+| Modern-share failures among full outputs | 3/10 | 3/12 |
+| Maximum cumulative model-call events per item | 6 | 6 |
+| Actual HTTP attempts, all segments including rate history | 52 | 47 |
+
+Ten tracks completed more reliably in this 12-item sample. The 0.913-second difference between conditional medians is descriptive: successful subsets differ, and the 15-track arm is incomplete under the exact-length protocol. Conditional artist-match@K was 4.67% (K15, n=10) and 6.67% (K10, n=12); these denominators and item sets are not directly comparable. The automatic common10 mean difference also mixes successful subsets and must not be presented as paired quality lift. Judge scores remain pending, and three complete playlists in each arm fail the unchanged 60% modern-share guard. **No recommendation default was adopted; the product remains at 15 tracks.** The nine-item held-out test remains untouched.
+
+The study made 99 actual HTTP attempts across both arms, including rate interruptions (50 on slot 2, 49 on slot 1). Raw `httpAttemptsTotal` summaries show only the latest process; cumulative numbers above come from the persistent ledger. All previously reviewed non-quota outputs were preserved. Generation finished December 1 at approximately 20:36 Pacific (raw result filenames use December 2 UTC).
+
+Next: fixed-lite P17 compares optional lyrics off/on in fresh cohorts. Its source/runtime checks pass with no applicable saved cooldown, but the agent's actual launch is blocked by `/bin/ps` permission denial, before key or network access. No P17 model request or result has been generated. P18 remains a separate Gemma context-judge candidate pending actual human review. Daily automation remains canceled. Detailed outputs and evidence stay local; only aggregates appear here.
+
+## December 2 — adopt ten tracks by owner decision
+
+The owner chose a ten-track product default and stopped optional P16 judge follow-up. In the fixed-lite, old-source 12-item development study, K10 completed12/12 versus K15 10/12 (two short outcomes retained). Conditional successful-output p50/p90 were6.379/9.850s for K10 and7.292/11.586s for K15; successful sets differ, so these are not complete-paired latency gains. Mean modern share was67.5% versus66.0%, but three full outputs in each arm still failed the60% per-item guard. Artist-match@K was6.67% versus4.67% on differing K and successful subsets, not demonstrated quality lift.
+
+This is an explicit product tradeoff, not a pass under the original experimental adoption protocol. Original Gemma follow-up stopped with just one valid score (Lighthouse K10:4.20/5); subsequent requests returned503. No arm mean or paired judge comparison is available. The owner declined further scoring. Keep all raw generation/scoring results, the original P6 calibration and archived verdicts unchanged; no held-out test has run. No fixed-lite model or P17 lyrics switch is adopted by this length decision. Applying length10 to today's demo source is a new product configuration, not a reproduction of the frozen old-source P16 run.
+
+Current generation targets exactly10 grounded tracks;9 is incomplete. Artist and soundtrack caps remain2 each. Baseline output uses the same target. Cache keys include playlist length so old15-track replays are not served as new10-track runs. Previously saved15-track results and screenshots remain historical. See [ADR-0023](adr/0023-ten-track-default-owner-decision.md).
+
+
+## December 2 — P17 optional lyrics: generation complete, not adopted
+
+Both fresh fixed-lite arms finished all 12 development items with exactly 10 tracks (24 complete outputs). Source/input fingerprints and all 9,002 manifest files match. This study varies optional lyric-tool availability on the frozen old recommendation source; it is separate from the current demo's length decision and other code changes.
+
+| Metric | Lyrics off | Lyrics available |
+|---|---:|---:|
+| Complete playlists | 12/12 | 12/12 |
+| Artist match@10 | 7.50% | 8.33% |
+| Recall@10 | 4.80% | 5.13% |
+| NDCG@10 | 7.89% | 11.45% |
+| Distinct artist coverage | 74.17% | 72.50% |
+| Median / p90 time | 7.471 / 8.917 s | 6.469 / 9.153 s |
+| Mean 2015-or-newer share | 61.67% | 64.17% |
+| Playlists below 60% modern share | 5 | 6 |
+| Playlists over six model-call events | 0 | 1 (maximum 7) |
+| Cumulative actual model HTTP attempts | 48 | 47 |
+| Lyric tool / HTTP calls | 0 / 0 | 4 / 4 |
+
+Only Ex Machina used the tool: four successful excerpt retrievals, all four tracks selected. Thus just 1/12 playlists and 4/120 selected tracks in the on arm were exposed to retrieved lyric text. Ex Machina's artist-match score was zero in both arms; this does not measure semantic lyric quality or establish that lyrics cannot help. All observed nonzero artist-match differences occurred in items that did not invoke the tool. Across the 12 paired items, two improved, two worsened and eight tied; the aggregate gain is only 0.83 percentage points. It cannot establish a causal benefit from reading lyrics. The lower median also does not isolate lyric retrieval overhead; the on-arm p90 is slightly higher.
+
+Both arms have zero catalog-rejection count and zero alternate-version keyword flags, with artist/score caps at two; these are the recorded checks, not independent audio verification. All 120 release years are known in each arm. The on arm has six per-item modern-share failures and one call-cap failure. Original Gemma scoring has not run, so no LLM quality comparison is available. **Do not adopt P17:** there is insufficient demonstrated lyric benefit and the unchanged per-item guards fail. Keep lyrics off by default; the owner-selected ten-track length remains adopted separately. Do not rerun selected outputs or claim lyrics are ineffective in general.
+
+There were 95 cumulative model HTTP attempts including preserved quota interruptions, plus four lyric HTTP requests. Raw summary HTTP totals describe only the latest process and must not replace these ledger totals. Generation finished December 2 at 17:23:55 Pacific. No new model request, source repair, held-out evaluation, push or deployment was made during review.
+
+
+## December 2 — P17-B explicit lyric guidance: usage improves, no default adoption
+
+Both fresh arms completed all 12 development inputs with exactly ten tracks, on the same frozen source/input and fixed gemini-3.5-flash-lite. Both enabled the same lyric retrieval tool; only the system workflow and corresponding tool description differed. The optional control's complete model-visible prompt/tools were integration-tested identical to old P17 enabled lyrics. These are new cohorts; no old P17 output was reused.
+
+| Metric | Original optional prompt | Explicit guided prompt |
+|---|---:|---:|
+| Complete ten-track playlists | 12/12 | 12/12 |
+| Playlists actually calling lyrics | 0/12 | 11/12 |
+| Lyric checks / selected tracks with returned text | 0 / 0 | 30 / 30 |
+| Lyric HTTP requests / cache hits | 0 / 0 | 28 / 2 |
+| Artist match@10 | 5.00% | 8.33% |
+| Recall@10 | 4.12% | 4.80% |
+| NDCG@10 | 7.61% | 8.97% |
+| Distinct artist coverage | 75.83% | 73.33% |
+| Median / p90 time | 6.470 / 9.368 s | 7.732 / 9.972 s |
+| Mean 2015-or-newer share | 65.00% | 62.50% |
+| Per-item modern-share failures (<60%) | 5 | 4 |
+| Maximum cumulative model-call events | 5 | 6 |
+| Cumulative actual model HTTP requests | 42 | 52 |
+
+The guided arm made 30 distinct checks summed across playlists, with no duplicate-ID or over-three query-budget violation. All 30 returned a lyric excerpt and all checked tracks were selected, covering 30/120 = 25% of final selections; the remaining 75% were not text-checked. No instrumental/missing/error/unknown-ID response was recorded. Short excerpts are not complete-song or independently verified semantic evidence. Usage is a clear observed improvement in this cohort, while the behavior of the one zero-check item cannot be explained from telemetry alone.
+
+Across all 12 matched inputs, artist match improved in two, worsened in one and tied in nine: mean gain 3.33 percentage points. This is promising single-cohort evidence for the guided workflow, not proof that reading lyrics alone caused the gain or that users prefer it. Additional instructions and model effort are part of the intervention. Median time increased 1.262 seconds (19.5%); paired mean time increased 0.634 seconds. Cumulative model requests increased ten (23.8%), plus 28 lyric HTTP requests. These whole-run differences do not isolate retrieval overhead.
+
+Both arms recorded zero catalog rejections and zero alternate-version keyword flags, full release-year coverage, and artist/score caps of two. Neither exceeded the six-call maximum; the guided arm still has four per-item modern-share failures despite its aggregate mean exceeding 60%. Coverage decreased 2.50 percentage points. **Keep P17-B as a promising candidate, not the default:** the original unchanged guardrail rule still fails, and no original-Gemma judge comparison or held-out evaluation was run. The owner-selected ten-track product default remains; no lyric switch or model change was applied.
+
+Generation finished December 2 at 18:44:07 Pacific. All 9,005 manifest files matched on review. The ledger contains 94 matched HTTP starts/finishes: 91 successes and three rate responses, with no unresolved attempt. No new API request, selective regeneration, threshold relaxation, push or deployment was made during review. Detailed results stay local; this section reports aggregates only.
+
+
+## December 2 — owner adopts P17-B guided lyric workflow
+
+After reviewing the P17-B results, the owner explicitly chose to enable the guided lyric workflow in the product. The fixed-lite study completed 12/12 ten-track outputs per arm; actual lyric use rose from 0/12 to 11/12 playlists (30 checked/selected tracks, 25% of selections), artist match@10 from 5.00% to 8.33%, and median latency from 6.470 to 7.732 seconds. Model HTTP attempts rose from 42 to 52, plus 28 lyric HTTP requests and two cache hits. Two inputs improved in artist match, one worsened and nine tied. Four guided playlists still failed the per-item modern-share guard; no independent judge comparison was completed. This owner-selected product tradeoff does not retroactively pass the original experiment protocol or validate the combined current demo configuration.
+
+The current ten-track agent now enables P17-B guidance by default: before writing, request up to three distinct vocal candidates whose selection depends on lyrical themes, in parallel, even if familiar. The model is instructed to use only returned short-excerpt evidence; missing/error/instrumental results do not establish lyrical meaning. Usage remains prompted, not forced, and it is not a claim that every final track's lyrics are checked. The exact normalized full-title/full-artist retrieval r2 from the tested snapshot is included, replacing the older first-token artist lookup. Optional telemetry contains no lyric text.
+
+The existing sound/mood-oriented public reasons, artist/score caps, exact-ten target, provider settings and other code remain. `EXP_LYRICS=0` explicitly disables both tool exposure and its handler, and overrides any saved guided setting. Cache keys include lyric retrieval/guidance policy, so earlier unassisted ten-track results are not replayed as guided results. P14 plan/execute receives a tool turn before writing when combined with guided lyrics; its four-round budget remains. This compatibility scheduling is offline-tested, not a live evaluated recommendation result. Frozen P16/P17/P17-B/P18 snapshots are unchanged. No API request, push or deployment was made for integration. See [ADR-0024](adr/0024-guided-lyrics-owner-adoption.md).
+
+
+## December 2 — P18 alternate fixed-lite model prepared
+
+After three Gemma503 responses with zero scores, the owner requested the existing free gemini-3.5-flash-lite model used in P17-B. A separate frozen snapshot and empty checkpoint are prepared; the Gemma source, request history and original P6 judge remain unchanged. Same twelve historical fifteen-track playlists, 180 tracks, 24 A/B arms, exact original prompt/rubric/interface, synthetic commuting B and null-context A. No song generation, product-model change or held-out access.
+
+The new scorer shares P17-B's model and the recommender's model family. Every saved outcome is explicitly model-bound, independentJudge:false, calibrationAuc:null, referenceJudgeAucInherited:false, qualified:false, humanValidated:false, exploratory:true and adopted:false. No old AUC is transferred; no manual-review prerequisite is enabled. Complete score means require all24 arms with finite valid values, and still cannot establish reliable or independent judging.
+
+The separate launcher is `outputs/run-p18-fixed-lite-free-api.sh` in the local Codex workspace. It uses the two existing project keys (slot2 preferred, only429 switches keys), fixed model, no SDK retries, saved per-arm progress, shared cooldown/lock/process and request-ledger guards. No original Gemma checkpoint is copied or resumed. Seventy-two offline tests passed and independent review found no important issue. Source/runtime/input check passed; actual agent execution remains blocked before keys/network by process-inventory permission and the saved shared cooldown until December2 19:11:29.886 Pacific. No new model request or availability probe was made. Endpoint validity, available free quota and complete numeric results still require actual owner-terminal execution. Manifest identity: 3d2848425739fbbfbb73fe16767bbe0ec4ca8f589a1ab80be64b2ed8ffa1f4d3.
+
+
+## December 2 — P18 fixed-lite finished: context scores remain incomplete
+
+The new fixed gemini-3.5-flash-lite run recorded all 24 first outcomes for the twelve frozen historical fifteen-track playlists. All 4,120 manifest-bound files and configuration identities match. It is finished, not a fully valid scoring comparison. No original Gemma output or checkpoint was merged.
+
+| Result | A: no listening moment | B: synthetic commuting |
+|---|---:|---:|
+| Planned / recorded arms | 12 / 12 | 12 / 12 |
+| Complete valid numeric arms | 12 | 3 |
+| Incomplete arms, retained unknown scores | 0 | 6 |
+| Invalid output, null without required explanation | 0 | 3 |
+
+In A, contextFit=null is correct because no context was supplied. B needs a numeric contextFit for each of its fifteen tracks to qualify as complete: only45/180 applicable context ratings (25%) were available from complete arms. Six B arms returned null context scores with explanations; three also returned null but omitted the required uncertainty explanation. All responses ended normally; output truncation was not recorded. The transport layer made25actual model HTTP requests:24HTTP200 and one429, using slots2/1 for16/9attempts. There was no503 in this run and no unresolved request; the batch bridge is finished.
+
+The immutable B payload does supply moment=commuting, verified through the same paired-input construction used for requests. Some model explanations nevertheless say no moment was supplied, or treat the broad commuting label as insufficient constraints. That is observed instruction/context-handling failure or abstention, not evidence that the application forgot the moment. JSON completeness also failed for three arms. The prompt's null-context example and broad-context wording are possible contributors, not experimentally established causes.
+
+Whole-study filmFit/contextFit means remain null under the frozen all24-valid rule. Do not average only the three successful B cases into a headline A/B comparison, replace unknown values with guessed numbers, or selectively retry these final nonquota outcomes. No conclusion about better recommendations, lower quality due to context, or human preference follows. This is metadata-only judging; no audio or lyric review was supplied. The light scorer shares the recommender's model family and is uncalibrated, independentJudge:false, qualified:false and adopted:false; original P6 AUC0.773 is not inherited.
+
+**Do not adopt P18 in the stable evaluation pipeline.** It solved the repeated-Gemma503 availability issue in this run, but did not provide sufficiently complete context ratings. Preserve this failed comparison. A future change to context instructions/input presentation/output examples would require a new identified full cohort, while retaining genuine uncertainty and these outcomes; none was launched or queued. The owner's ten-track and P17-B product decisions remain unchanged. All detailed records stay local, with aggregates only in shared documents. No new API request, source change, push or deployment was made during review.
+
+
+## December 2 — repaired six-scene P18 prepared, owner CLI pending
+
+The owner approved12same historical playlists × six UI scenes plus a no-context control:84fresh scoring outcomes. Scene labels are Commuting,3 a.m.,Running,Working,Driving at night,Cooking. All film/track metadata remain unchanged; the old commuting field was removed from production case records. Requests now explicitly bind conditionId,hasContext,moment and synthetic-study provenance. A fixed per-case rotation balances condition order without adapting to results.
+
+The new prompt distinguishes broad supplied context from absence, unknown song characteristics from unspecified personal taste, and includes separate no-context/null and supplied-context/numeric examples. It forbids default3scores, invented listening/lyric evidence and mandatory cross-scene score differences. Genuine unknowns retain null plus an explanation; malformed/incomplete first nonquota outcomes remain final.
+
+The separate .local/p18-multiscene-20261202 snapshot uses fixed gemini-3.5-flash-lite and the existing two free keys. Its launcher is outputs/run-p18-multiscene-free-api.sh in the local Codex workspace. Same command resumes eligible saved quota/busy interruptions on later segments/days; source/config/input identity must match. It reports coverage and outcome counts for each scene. Whole-study means and trackIndex-paired stability/sensitivity require all84complete numeric arms. Identical scores across scenes are allowed; greater variation does not establish quality. The scorer remains uncalibrated/shared-family and cannot inherit P6AUC; no manual-review gate is introduced.
+
+Seventy-seven offline tests passed, including actual simulated84request bodies, partial/unknown preservation, quota/busy resume and reordered-track pairing. Independent code review found no important issue. Startup verified frozen source/runtime/input/authorization and84planned arms, then failed closed on unavailable process inventory before keys or network.0new requests/checkpoints. Original P18Gemma, single-scene lite and P17-B manifests were verified unchanged. No product change, held-out access, push or deployment. Frozen identity: 706102b792d03e81728037294a426663a71c95baec9f2419d7ca90eee982a628.
+
+
+## December 2 — multi-scene P18 complete: full coverage, auxiliary diagnostic only
+
+All 84 first outcomes completed with valid finite scores on twelve unchanged historical fifteen-track playlists and seven conditions. Each of the six supplied contexts has 180/180 numeric context scores:1,080/1,080 in total. All 1,260 film-fit scores are numeric; no-context contextFit correctly remains null/nonapplicable. There are no unknown, invalid or request-failure scoring outcomes. This is 100%completion/coverage versus the prior single-scene run's 3/12 complete commuting arms; prompt, explicit input presentation and study order changed together, so this is a successful observed repair package rather than an isolated causal estimate for one prompt sentence. No old results were merged or selectively regenerated.
+
+| Condition | Complete arms | Film fit /5 | Context fit /5 |
+|---|---:|---:|---:|
+| No context | 12/12 | 3.63 | Not applicable |
+| Commuting | 12/12 | 3.75 | 3.24 |
+| 3 a.m. | 12/12 | 3.64 | 3.41 |
+| Running | 12/12 | 3.64 | 3.20 |
+| Working | 12/12 | 3.84 | 3.34 |
+| Driving at night | 12/12 | 3.58 | 3.50 |
+| Cooking | 12/12 | 3.58 | 2.94 |
+
+These are separate dimensions; do not subtract context fit from film fit and interpret that as quality loss/gain. Across all conditions, mean film fit is 3.66746; across the 72 context arms, mean context fit is 3.27130. The same 180 case/track positions are repeated across conditions, not 1,080 independent users or newly observed preferences. This set is rated more suitable for night driving/late night than cooking by this scorer; the ordering is not a universal ranking of listening situations.
+
+Context scores use the full 1–5 range (counts 7/138/527/371/37); they are not a blanket 3. For 180 tracks, the mean maximum-minus-minimum range across the six scenes is 1.25 points;19/180 tracks have equal ratings in all six scenes. Equal ratings are allowed and variation is not itself a correctness signal. Film fit is instructed to be context-independent but has mean absolute deviation 0.27778 points from the same track's no-context score across 1,080 comparisons. Repeated-call model variability and contextual influence are not separated by this study; do not claim the drift is wholly context contamination or that the scorer is calibrated.
+
+**Assessment:** the repaired pipeline is technically usable as a supplementary exploratory scene-fit diagnostic. It does not qualify as an independent reliable replacement for P6 or a sole criterion for choosing a winning recommendation configuration. The model remains the same gemini-3.5-flash-lite used in P17-B, shares the recommender family, and has no measured calibration AUC; original P6 AUC 0.773 is not inherited. Human review is not a collection prerequisite and none is fabricated. No product/default or primary-judge change was made in this review, and no formal adoption flag was changed. The owner-adopted ten-track/guided-lyrics product is not newly evaluated here; these remain frozen historical fifteen-track inputs.
+
+The run ended December 2 at 19:46:22 Pacific after 90 actual HTTP attempts:84 HTTP 200 and six known minute-rate 429 responses; slots 2/1 accounted for 48/42 attempts. All prior 67 outcomes were verified unchanged. All 4,124 frozen files matched, all requests have completed outcomes, no inFlight remains, and the bridge is finished. Detailed data stay local; these documents contain aggregates only. No further API request, push, deployment, held-out evaluation or automation was started.
+
+
+## December 2 — P18 scope clarification and measured scoring time
+
+P18 rescored unchanged historical playlists; it did not regenerate recommendations with/without a listening scene. The website already passes the chosen moment to the recommendation agent. All twelve original generation-dev moment fields are empty in the frozen P16/P17/P17-B harnesses. Therefore no measured generation-stage scene quality lift or extra generation latency is available. Neither the current joint ten-track/guided-lyrics demo source nor its deployed provider chain has a new complete end-to-end benchmark or complete original-Gemma judge score. The P17-B 7.732 s median is a fixed-lite old-source experiment result, not the current website's live performance promise.
+
+P18's no-context mean film score was 3.62778/5; the same unchanged songs scored 3.67407/5 on average when six scenes were supplied to the scorer. This 0.04630 difference is changed model judgment of identical songs, not improved recommendation quality. Context fit averages 3.27130/5; no-context context fit is nonapplicable and must not be treated as zero. These dimensions, original P6 artist-level Gemma scores and artist-reference hit percentages are not interchangeable.
+
+| P18 condition | Mean successful scoring request seconds | p 90 request seconds |
+|---|---:|---:|
+| No context | 1.202 | 1.448 |
+| Commuting | 1.338 | 1.753 |
+| 3 a.m. | 1.160 | 1.367 |
+| Running | 1.317 | 1.714 |
+| Working | 1.278 | 1.711 |
+| Driving at night | 1.322 | 1.616 |
+| Cooking | 1.247 | 1.768 |
+
+Each request scores fifteen already-saved tracks. Across 84 successful requests, mean 1.266 s, ordinary median 1.178 s and nearest-rank p90 1.714 s. Success-request time sums to 106.364 s; all 90 attempts sum to 107.459 s. First request to last response spanned 352.528 s (5 m 52.528 s), including local checks, minute-rate pauses and manual-resume gaps. Startup before the first request is not included. These are not playlist generation times. P18 is not invoked in the website generation path, so this review introduced no online scoring wait. Adding it later requires a real end-to-end test; medians from separate generator/scorer cohorts must not simply be added.
+
+A complete local aggregate overview now covers 15 final generation cohorts plus P1/P6-P10/H2 and archived/interrupted scoring states. It explicitly distinguishes owner product choices from original-protocol pass, and missing results from zero scores. No new API call, code change, held-out evaluation, threshold relaxation or automatic experiment launch occurred in this reconciliation.
+
+
+## December 3 — P19 final review and owner adoption of C
+
+The independent frozen P19 study retained all 36 first non-quota generation outcomes: A no-scene 12/12 exact-ten, B label-only 11/12, C explicit guidance 11/12; both short outputs contained eight tracks. All 34 eligible scoring outcomes ended: A 12, B 9, C 11 complete valid playlists, plus one genuinely uncertain B playlist and one invalid B JSON. No selective resampling, unknown filling or held-out evaluation occurred. Recommendation quality uses only LLM filmFit/contextFit, per owner request.
+
+All valid but unequal-scored groups averaged A 3.6583/3.1417 (n=12), B 3.7889/3.2111 (n=9), C 3.6182/3.2273 (n=11). Do not interpret those unequal means as paired treatment effects. The same eight complete-score cases averaged A 3.625/3.325, B 3.7875/3.25, C 3.5625/3.325; there were no cooking cases in this common subset. C/A's larger eleven-case subset gave film -0.0636 and context +0.0818, with five context wins/five losses/one tie. These conditional diagnostics do not establish a complete-cohort winner.
+
+Mean generation duration over all twelve final attempts per arm, including shorts, was A 9.219, B 7.734, C 8.534 seconds. Prior interrupted attempts, reset gaps and post-generation offline catalog lookups are excluded. All 34 HTTP-200 judge responses averaged 1.181 seconds, separate from generation. The judge is fixed lite, same-family and uncalibrated for this task; original Gemma AUC 0.773 does not transfer. Three-plus scores mean plausible judged fit, not causal benefit or observed user satisfaction.
+
+After the tradeoff was explained, the owner explicitly accepted C on December 3. Enable exact P19-C guidance locally, preserve label-only opt-out and separate cache policies; record ADR-0025. This owner adoption does not rewrite the archived experiment's adopted:false or incomplete full-study means. Current combined product source/provider behavior needs a fresh baseline for any new quality/performance claim. No model/API call, push or deployment is part of this local integration.
+
+## December 3 — live harness follows the ten-track product (offline only)
+
+- `scripts/eval.mts` now reads the playlist length from `lib/playlist.ts` (K = 10). Completion is exact-K, and the primary metrics are recorded as `hitAtK`, `recallAtK` and `ndcgAtK`, with `summary.targetTracks` stored in every run. Runs before this date are @15 and are not comparable to @10 numbers.
+- `scripts/judge.mts` scores playlists of the length the run recorded; runs without `targetTracks` are treated as the fifteen-track runs they were.
+- The source fingerprint is now the full local import closure of the harness (14 files today, including `lib/playlist.ts`, `lib/reasons.ts`, both lyric helpers and `lib/scene-guidance.ts`) plus `package-lock.json`. The run identity also binds the Node version, the target length and the number of server key slots (never key values). Any change starts a new baseline; old checkpoints cannot be resumed into it.
+- No API calls were made. 42 offline tests and the TypeScript check pass. No current-product benchmark has run yet.
+
 ## 11. To do
 
 Open work lives in [roadmap.md](roadmap.md); finished work in the [CHANGELOG](../CHANGELOG.md). One item tracked there as P10:

@@ -7,6 +7,65 @@ All notable changes to Afterimage (formerly Score of You). Format follows [Keep 
 
 ## [Unreleased]
 
+### December 3 — evaluation harness follows the product length
+
+- The live evaluator and judge now use the current playlist length (10) instead of a hard-coded 15; results record their target length.
+- The run fingerprint now covers every local file the harness imports, plus the lockfile, Node version and key-slot count.
+
+### December 3 — owner adopts explicit scene guidance
+
+- Enabled the six P19-C soft selection preferences in agent and baseline prompts, with server-side expansion and a label-only opt-out.
+- Versioned replay cache by scene policy; preserved all existing experimental snapshots and results.
+- Recorded this as an owner-selected product tradeoff, not a proven quality win. P19 completed 34/36 playlists and 32/34 valid judge outcomes; the same-family judge is uncalibrated for scene fit (ADR-0025).
+
+
+### December 2 — multi-scene P18 completed
+
+- All84arms finished with valid scores: six contexts each180/180numeric ratings, with a complete no-context control.
+- Recorded scene score differences and0.28-point mean absolute film-fit drift; proposed supplementary diagnostic use only, without primary-judge qualification or product change.
+- Preserved all earlier outcomes and90actual HTTP attempts (84successes,6minute-limit responses).
+
+
+### December 2 — P18 light scorer review
+
+- Recorded all24first scoring outcomes: no-context12/12complete, commuting3/12complete,6incomplete and3invalid.
+- Kept whole-study means unavailable and P18 unadopted; preserved null/invalid outcomes without selective resampling. Transport succeeded24times plus one429.
+
+
+### December 2 — owner adopts guided lyrics
+
+- Enabled P17-B guided lyric prompting by default in the ten-track agent, with exact full-title/full-artist retrieval r2 and evidence-only handling of excerpts.
+- Preserved explicit lyric opt-out, isolated cached policies and allowed a lyric tool turn in plan/execute within its four-round budget.
+- Recorded owner acceptance of latency/cost despite remaining modern-share failures and incomplete independent quality validation (ADR-0024). Frozen experiments are unchanged.
+
+
+### December 2 — P17-B explicit lyric guidance reviewed
+
+- Both fresh ten-track arms completed 12/12. Explicit guidance increased observed lyric use from 0/12 to 11/12 playlists (30 selected tracks with excerpts).
+- Artist match rose from 5.00% to 8.33%, while median latency rose from 6.470 to 7.732 seconds and model HTTP requests from 42 to 52.
+- Kept as a candidate: four per-item modern-share failures remain; no independent judge comparison, default change or held-out run.
+
+
+### December 2 — P17 review completed
+
+- Both optional-lyrics arms finished 12/12 exact ten-track playlists; retained all quota history.
+- Only one on-arm playlist actually retrieved lyrics (four selected tracks); no demonstrated lyric benefit, six modern-share failures and one call-cap failure. P17 not adopted.
+
+
+### December 2 — ten-track product default
+
+- Adopted10 tracks by explicit owner decision following P16 completeness12/12 versus10/12; no paired quality or guardrail-pass claim.
+- Shared the exact10 target across agent and baseline output; length-versioned cached replays.
+- Stopped optional P16 judge follow-up; preserved the one valid score,503 history and frozen experiments.
+
+
+### December 1 — isolated fixed-lite P16 measurements
+
+- Recorded all 24 first outcomes: 10/12 exact 15-track playlists versus 12/12 exact 10-track playlists; retained both short failures.
+- Reported successful-only latency, per-item guard failures and cumulative request costs with unmatched-subset caveats; judge scores pending, no product/default change.
+- Fixed-lite P17 prepared; agent startup remains blocked before API access by process-inventory permissions. Daily automation canceled.
+
+
 ### November 27 — development experiment runners
 
 - Added isolated offline P17 ten-track lyric-tool off/on and separate P18 context-judge batch preparation; no requests, calibration, adoption or product change.

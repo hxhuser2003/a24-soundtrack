@@ -22,6 +22,9 @@ One file per significant decision, in Michael Nygard's format (Status, Context, 
 | [0016](0016-latency-quality-neutral-first.md) | Cut latency with quality-neutral fixes first; test the rest as experiments | Accepted | 2026-10-29 |
 | [0017](0017-stream-playlist-as-text-lines.md) | Write the playlist as streamed text lines, not a tool call | Accepted | 2026-10-29 |
 | [0018](0018-vibe-benchmark-and-test-isolation.md) | Film-vibe headline benchmark, dev-only calibration and held-out final test | Accepted | 2026-11-12 |
-| [0019](0019-require-fifteen-tracks-for-completion.md) | Require 15 valid tracks before completion; preserve revision identity | Accepted | 2026-11-12 |
+| [0019](0019-require-fifteen-tracks-for-completion.md) | Require 15 valid tracks before completion; preserve revision identity | Product length superseded by ADR-0023 | 2026-11-12 |
 | [0020](0020-preserve-first-observed-outcomes-on-resume.md) | Preserve first observed non-quota outcomes across resume; audit quota retries | Accepted | 2026-11-13 |
 | [0021](0021-enforce-model-cooldown-deadlines.md) | Enforce busy/quota cooldowns and protect concurrent blocks | Accepted | 2026-11-13 |
+| [0023](0023-ten-track-default-owner-decision.md) | Ten-track product default by explicit owner choice; incomplete quality validation preserved | Accepted | 2026-12-02 |
+| [0024](0024-guided-lyrics-owner-adoption.md) | Guided lyric workflow enabled by owner choice; exact retrieval and policy-aware cache | Accepted | 2026-12-02 |
+| [0025](0025-explicit-scene-guidance-owner-adoption.md) | Explicit scene guidance enabled by owner choice; no demonstrated quality win | Accepted | 2026-12-03 |

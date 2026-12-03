@@ -7,9 +7,18 @@
 // Metric definitions live in docs/evaluation.md, section 4.
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { runAgent, type AgentEvent, type Signal } from "../lib/agent";
 import { FILM_BY_ID, type Film } from "../lib/films";
 import { describeProvider, LLMError } from "../lib/llm";
+import { PLAYLIST_TRACKS } from "../lib/playlist";
+import { sourceIdentity } from "./source-identity";
+
+// The product's playlist length. Completion and every @K metric use it, so the
+// harness follows the product instead of a hard-coded 15. Frozen experiment
+// snapshots keep their own harness and targets.
+const K = PLAYLIST_TRACKS;
 
 type Persona = {
   id: string;
@@ -69,10 +78,10 @@ async function deezerTrack(id: string): Promise<{ year: number | null; rank: num
   }
 }
 
-// NDCG@15 with binary relevance; the ideal list puts min(|liked|, 15) hits first.
+// NDCG@K with binary relevance; the ideal list puts min(|liked|, K) hits first.
 function ndcg(relevant: boolean[], likedCount: number): number {
-  const dcg = relevant.slice(0, 15).reduce((sum, r, i) => sum + (r ? 1 / Math.log2(i + 2) : 0), 0);
-  const ideal = Array.from({ length: Math.min(likedCount, 15) }, (_, i) => 1 / Math.log2(i + 2)).reduce((a, b) => a + b, 0);
+  const dcg = relevant.slice(0, K).reduce((sum, r, i) => sum + (r ? 1 / Math.log2(i + 2) : 0), 0);
+  const ideal = Array.from({ length: Math.min(likedCount, K) }, (_, i) => 1 / Math.log2(i + 2)).reduce((a, b) => a + b, 0);
   return ideal ? dcg / ideal : 0;
 }
 
@@ -132,10 +141,10 @@ async function runPersona(p: Persona) {
     picks: picks.map((t) => ({ title: t.title, artist: t.artist, signal: t.signal, why: t.why })),
     metrics: {
       // Primary
-      hitAt15: picks.length ? hits.length / picks.length : 0,
-      recallAt15: liked.size ? coveredLiked.size / liked.size : 0,
+      hitAtK: picks.length ? hits.length / picks.length : 0,
+      recallAtK: liked.size ? coveredLiked.size / liked.size : 0,
       // Rank-aware: hits near the top of the list count more (binary relevance).
-      ndcgAt15: ndcg(nonSeed.map((t) => matchesAny(t.artist, liked)), liked.size),
+      ndcgAtK: ndcg(nonSeed.map((t) => matchesAny(t.artist, liked)), liked.size),
       // Diagnostics
       perSignal,
       seedEchoRate: picks.length ? (picks.length - nonSeed.length) / picks.length : 0,
@@ -220,14 +229,18 @@ if (skipped.length) console.log(`Skipping personas with no liked_artists yet: ${
 console.log(`Running ${personas.length} personas on ${describeProvider()}…\n`);
 
 const runDate = new Date().toISOString();
-const config = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.startsWith("EXP_") || ["LLM_PROVIDER", "LLM_MODEL"].includes(key)).sort(([a], [b]) => a.localeCompare(b)));
-// Refuse to combine outputs from different recommendation or metric code.
-const codeHasher = createHash("sha256");
-for (const file of ["./eval.mts", "../lib/agent.ts", "../lib/llm.ts", "../lib/tools.ts", "../lib/films.ts", "../lib/themes.ts", "../lib/lyrics.ts", "../lib/a24-catalog.ts"]) {
-  codeHasher.update(file).update(readFileSync(new URL(file, import.meta.url)));
-}
-const codeHash = codeHasher.digest("hex");
-const identity = createHash("sha256").update(JSON.stringify({ set, config, personas, codeHash, ...(process.env.LLM_BASE_URL ? { endpointHash: createHash("sha256").update(process.env.LLM_BASE_URL).digest("hex") } : {}) })).digest("hex");
+// Behavior switches, plus key-slot counts (never values): one key vs two keys
+// and the generic override key are different serving configurations.
+const config = {
+  ...Object.fromEntries(Object.entries(process.env).filter(([key]) => key.startsWith("EXP_") || ["LLM_PROVIDER", "LLM_MODEL"].includes(key)).sort(([a], [b]) => a.localeCompare(b))),
+  serverKeySlots: ["", "_2", "_3", "_4", "_5"].filter((n) => !!process.env[`GEMINI_API_KEY${n}`]).length,
+  overrideKey: !!process.env.LLM_API_KEY,
+};
+// Refuse to combine outputs from different recommendation or metric code:
+// every local file reachable from the harness and the agent, plus the lockfile.
+const source = sourceIdentity([fileURLToPath(import.meta.url)], resolve(dirname(fileURLToPath(import.meta.url)), ".."));
+const codeHash = source.hash;
+const identity = createHash("sha256").update(JSON.stringify({ harness: 2, targetTracks: K, set, config, personas, codeHash, runtime: process.version, ...(process.env.LLM_BASE_URL ? { endpointHash: createHash("sha256").update(process.env.LLM_BASE_URL).digest("hex") } : {}) })).digest("hex");
 mkdirSync("evals/results", { recursive: true });
 const checkpoint = args.get("resume") ?? `evals/results/${runDate.slice(0, 10)}-${label}.partial.json`;
 type Result = (Awaited<ReturnType<typeof runPersona>> | { id: string; source: Persona["source"]; error: string; picks: []; metrics: null }) & { errorKind?: LLMError["kind"] };
@@ -246,7 +259,7 @@ if (args.has("resume")) {
   }
 }
 function saveCheckpoint() {
-  writeFileSync(`${checkpoint}.tmp`, JSON.stringify({ identity, label, set, config, codeHash, date: runDate, results, priorQuotaAttempts }, null, 2));
+  writeFileSync(`${checkpoint}.tmp`, JSON.stringify({ identity, label, set, config, codeHash, sourceFiles: source.files, targetTracks: K, date: runDate, results, priorQuotaAttempts }, null, 2));
   renameSync(`${checkpoint}.tmp`, checkpoint);
 }
 let stoppedReason: string | null = null;
@@ -257,7 +270,7 @@ for (const p of personas.filter((p) => !results.some((r) => r.id === p.id))) {
     results.push(r);
     const m = r.metrics;
     console.log(
-      `hit ${pct(m.hitAt15)}  recall ${pct(m.recallAt15)}  post-2015 ${pct(m.post2015Share)}  ` +
+      `hit ${pct(m.hitAtK)}  recall ${pct(m.recallAtK)}  post-2015 ${pct(m.post2015Share)}  ` +
         `score ${m.scorePicks}  ${m.seconds.toFixed(0)}s  ${m.modelCalls} calls${r.error ? `  ERROR ${r.error}` : ""}`,
     );
     if (r.error) stoppedReason = r.error;
@@ -273,7 +286,7 @@ for (const p of personas.filter((p) => !results.some((r) => r.id === p.id))) {
   }
 }
 
-const ok = results.filter((r) => !r.error && r.metrics && r.metrics.picks === 15).map((r) => r.metrics!);
+const ok = results.filter((r) => !r.error && r.metrics && r.metrics.picks === K).map((r) => r.metrics!);
 const mean = (f: (m: (typeof ok)[number]) => number | null) => {
   const xs = ok.map(f).filter((x): x is number => x !== null);
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
@@ -295,6 +308,8 @@ const summary = {
   provider: describeProvider(),
   config,
   codeHash,
+  sourceFiles: source.files,
+  targetTracks: K,
   runFinished: results.length === personas.length && !results.some(quotaBlocked),
   complete: results.length === personas.length && ok.length === personas.length,
   priorQuotaFailures: priorQuotaAttempts.length,
@@ -303,9 +318,9 @@ const summary = {
   personasRun: results.length,
   personasCompleted: ok.length,
   primary: {
-    hitAt15: mean((m) => m.hitAt15),
-    recallAt15: mean((m) => m.recallAt15),
-    ndcgAt15: mean((m) => m.ndcgAt15),
+    hitAtK: mean((m) => m.hitAtK),
+    recallAtK: mean((m) => m.recallAtK),
+    ndcgAtK: mean((m) => m.ndcgAtK),
   },
   diagnostics: {
     perSignalHitRate: Object.fromEntries(
@@ -345,9 +360,9 @@ const summary = {
 };
 
 console.log("\n=== Summary ===");
-console.log(`Completion ${summary.personasCompleted}/${summary.personasPlanned} exact-15 playlists [${summary.complete ? "COMPLETE" : "INCOMPLETE: diagnostic only"}]`);
+console.log(`Completion ${summary.personasCompleted}/${summary.personasPlanned} exact-${K} playlists [${summary.complete ? "COMPLETE" : "INCOMPLETE: diagnostic only"}]`);
 console.log(
-  `Hit@15     ${pct(summary.primary.hitAt15)}   Recall@15 ${pct(summary.primary.recallAt15)}   NDCG@15 ${pct(summary.primary.ndcgAt15)}`,
+  `Hit@${K}     ${pct(summary.primary.hitAtK)}   Recall@${K} ${pct(summary.primary.recallAtK)}   NDCG@${K} ${pct(summary.primary.ndcgAtK)}`,
 );
 console.log(`Coverage   ${pct(summary.diagnostics.artistCoverage)} distinct artists across the run`);
 console.log(

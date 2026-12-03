@@ -4,6 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSyn
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { PLAYLIST_TRACKS as K } from '../../lib/playlist';
 
 test('quota exhaustion saves the current item and stops before the next persona', () => {
   const dir = mkdtempSync(join(tmpdir(), 'a24-eval-'));
@@ -77,9 +78,9 @@ test('resume preserves observed non-quota failures without selective reruns and 
       emit(track(100));
       emit(track(101));
       emit(profile); // The replacement playlist must clear the first attempt.
-      const count = id === 'pearl' && prior === 0 ? 14 : 15;
+      const count = id === 'pearl' && prior === 0 ? ${K - 1} : ${K};
       for (let n = 0; n < count; n++) emit(track(n));
-      if (count === 14) emit({ type: 'error', message: 'Generation token budget exhausted' });
+      if (count === ${K - 1}) emit({ type: 'error', message: 'Generation token budget exhausted' });
       else emit({ type: 'done', rounds: 1, toolCalls: 0, poolSize: 30, rejected: 0, prefetchSeconds: 0, turnSeconds: [0.01] });
     }
   `);
@@ -103,9 +104,11 @@ test('resume preserves observed non-quota failures without selective reruns and 
     const checkpoint = join(dir, 'evals/results', files.find(f => f.endsWith('.partial.json'))!);
     let run = JSON.parse(readFileSync(finalPath, 'utf8'));
     assert.equal(run.summary.personasCompleted, 1, initial.stdout + JSON.stringify(run.results));
-    assert.equal(run.results[0].picks.length, 15);
+    assert.equal(run.summary.targetTracks, K);
+    assert.match(initial.stdout, new RegExp(`exact-${K} playlists`));
+    assert.equal(run.results[0].picks.length, K);
     assert.equal(run.results[0].picks.some((p: { title: string }) => p.title === 'Track 100'), false);
-    assert.equal(run.results[1].picks.length, 14);
+    assert.equal(run.results[1].picks.length, K - 1);
     const resumed = spawnSync(process.execPath, [...args, '--resume', checkpoint], options);
     assert.equal(resumed.status, 0, resumed.stderr);
     assert.deepEqual(readFileSync(log, 'utf8').trim().split('\n'), ['moonlight', 'pearl']);
@@ -113,7 +116,7 @@ test('resume preserves observed non-quota failures without selective reruns and 
     assert.equal(run.summary.complete, false);
     assert.equal(run.summary.personasCompleted, 1);
     assert.equal(run.summary.runFinished, true);
-    assert.equal(run.results[1].picks.length, 14);
+    assert.equal(run.results[1].picks.length, K - 1);
     assert.match(run.results[1].error, /token budget exhausted/);
     assert.equal(run.summary.guardrails.modelCallsMax, 7);
     assert.match(resumed.stdout, /model calls .*max 7 \[FAIL\]/);

@@ -5,6 +5,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { AgentEvent } from "./agent";
+import { PLAYLIST_TRACKS } from "./playlist";
+import { LYRICS_CACHE_POLICY } from "./lyrics-policy";
+
+import { SCENE_CACHE_POLICY } from "./scene-guidance";
 
 const TTL_MS = 24 * 60 * 60 * 1000;
 const FILE = path.join(process.cwd(), ".cache", "agent-results.json");
@@ -33,7 +37,7 @@ function persist() {
 
 export function cacheKey(input: { filmIds: string[]; moment: string; onRepeat: string }): string {
   const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
-  return JSON.stringify([[...input.filmIds].sort(), norm(input.moment), norm(input.onRepeat)]);
+  return JSON.stringify([`playlist-${PLAYLIST_TRACKS}`, LYRICS_CACHE_POLICY, SCENE_CACHE_POLICY, [...input.filmIds].sort(), norm(input.moment), norm(input.onRepeat)]);
 }
 
 export function getCached(key: string): AgentEvent[] | null {

@@ -1,8 +1,13 @@
 # Roadmap
 
+## December 3 — P19-C accepted as a product choice
+
+P19 generation/scoring is finished with failures retained (34/36 full playlists; 32/34 complete valid judge outputs). No stable joint quality gain was demonstrated. The owner nevertheless explicitly accepted the six soft scene preferences, including approximately 0.8-second mean overhead versus label-only in the frozen fixed-lite experiment. Local integration, opt-out and cache-policy isolation are documented in ADR-0025. This is not a full protocol pass, calibrated scene judge, current-product benchmark or authorization to repeat the held-out test. Preserve immutable snapshots; later experiments require new source-identified baselines.
+
+
 Only decided work that is not finished. Finished measurements go in [experiment-log.md](experiment-log.md), changes in [CHANGELOG](../CHANGELOG.md), and decisions in [adr/](adr/).
 
-Last updated: 2026-11-26
+Last updated: 2026-12-02 (owner adopts ten tracks and guided lyrics)
 
 The headline benchmark is the frozen film-vibe set: 12 development items and 9 held-out test items ([ADR-0018](adr/0018-vibe-benchmark-and-test-isolation.md)). Use development data for all experiments and judge calibration. The general Reddit collection is paused; the 14-thread A24 slice is a secondary check. All collected data and detailed evaluation outputs remain local.
 
@@ -15,14 +20,40 @@ The headline benchmark is the frozen film-vibe set: 12 development items and 9 h
 | P10 | Smaller diagnostics described below | Baseline and quota |
 | P9 | Music profiles collected; synthetic film preferences blocked by Gemma 503 | Service availability; no repeated busy probes |
 | H2 | Compare no/manual/source-grounded themes; source prep complete, C extraction blocked by 503 | Eight valid reviewed lines, source freeze and fresh paired cohorts |
-| P17 | Fresh ten-track lyric-tool off/on runner and retrieval telemetry implemented offline | Resolve saved cooldown/legacy locks; run both new cohorts, no P16 reuse |
-| P18 | Separate guarded context-judge batch runner prepared offline; 12 synthetic commuting cases | Bound human-review record, serial free-API scoring and separate context validation |
 | Judge backlog | Score completed eligible P11–P15 outputs without resetting saved scores | Qualified Gemma availability |
-| P16 | Owner-run K15 interrupted: four full plus one retained short outcome; K10 unstarted | Resume same checkpoint after saved cooldown, preserve all outcomes |
 
-## P16 — playlist length (owner approved November 26)
 
-Compare exactly15 versus exactly10 tracks on all12 vibe-dev items, varying only requested length. K-aware validation/evaluation/judge eligibility and guarded CLI are implemented in a separate local experiment snapshot, with16offline tests and TypeScript checks passed; no model request yet. Keep15 as the product default. Both arms need fresh source-identified configurations and the same inputs/model/tool settings. Compare first-ten artist-match/Recall@10 in both arms, each arm's full-list metrics, completion, latency, diversity and qualified judge scores. Preserve original hard caps and predeclared adoption rules; do not tune thresholds after outcomes. Existing P14/P15 or r4 outputs cannot substitute for the new15-track control. Do not use held-out labels. The older archived P16 label for vibe-answer-key construction is unrelated.
+## P18 multi-scene — finished December 2
+
+All84outcomes have complete valid scores; six-scene context coverage100%. The repaired scorer is technically available as an auxiliary exploratory diagnostic. No primary-judge qualification, product/default adoption or held-out claim follows; original P6 remains. No further API run is queued. See the December2 experiment-log final-result section.
+
+### Historical preparation record
+
+Owner-approved84-outcome revision is ready in the isolated Codex workspace. New prompt/explicit condition fields, all six UI labels and no-context control; original playlists unchanged.77offline tests pass. Owner launcher outputs/run-p18-multiscene-free-api.sh; agent startup is blocked before keys/network by process inventory permissions. No requests yet. See the December2 experiment-log preparation entry.
+
+## P18 — fixed-lite run finished, not adopted
+
+All24first outcomes recorded: A12/12complete, B3/12complete plus6incomplete and3invalid. No complete whole-study score comparison; no further run is queued. Any later context-prompt/input repair requires a new identified full cohort and must preserve these failures. See December2 experiment log.
+
+## P17-B — adopted by owner decision
+
+Guided lyrics is now enabled in the local ten-track product by explicit owner choice; see ADR-0024. Original modern-share failures and incomplete judge validation remain. The new combination with today’s demo source is a separately identified configuration; do not resume old experimental checkpoints or treat historical metrics as its live performance.
+
+### Earlier P17-B review, before owner adoption
+
+Fresh optional/guided arms finished 12/12 exact-ten outputs each. Actual lyric use 0/12 versus11/12; artist match5.00/8.33%, p50 6.470/7.732s. Four guided per-item modern-share failures remain, judge comparison absent; no default adoption or selective rerun. See the December2 P17-B experiment-log section. Any further quality or policy decision must be separately authorized; no additional API run is queued.
+
+## P17 — generation completed December 2
+
+Both fixed-lite arms finished 12/12 exact ten-track outputs. P17 is not adopted: only 1/12 on-arm playlists used lyrics (4/120 selected tracks); gains occurred on unexposed items, while per-item modern-share and call-cap guards fail. No judge comparison exists. Preserve results; no selective rerun. See the December 2 experiment-log section.
+
+## P16 — completed length decision (December 2)
+
+Owner adopted10 tracks for the product and canceled optional judge follow-up. This is a product tradeoff supported by completeness, not a pass of original quality/guardrail adoption rules; see ADR-0023. Frozen experiments remain unchanged. Before future evaluation of the new demo configuration, adapt the repository’s legacy15-track evaluator/judge eligibility to identified K-aware runs; do not resume old checkpoints or run the held-out set through that legacy harness.
+
+### Historical November 26 protocol
+
+Compare exactly15 versus exactly10 tracks on all12 vibe-dev items, varying only requested length. K-aware validation/evaluation/judge eligibility and guarded CLI are implemented in a separate local experiment snapshot, with16offline tests and TypeScript checks passed; no model request yet. The then-current product default was15. Both arms need fresh source-identified configurations and the same inputs/model/tool settings. Compare first-ten artist-match/Recall@10 in both arms, each arm's full-list metrics, completion, latency, diversity and qualified judge scores. Preserve original hard caps and predeclared adoption rules; do not tune thresholds after outcomes. Existing P14/P15 or r4 outputs cannot substitute for the new15-track control. Do not use held-out labels. The older archived P16 label for vibe-answer-key construction is unrelated.
 
 Before new runs, review the title-keyword alternate-version detector. P15 flagged `Live Room` by Tim Hecker solely because of the token `live`; actual wrong-version status is unverified. Keep its archived raw flag, annotate uncertainty, and identify any metric repair separately.
 
@@ -32,7 +63,7 @@ Young film/music fans, especially teens and young adults, are the intended users
 
 ## Runtime and daily continuation
 
-The existing automation runs daily at 12:00 America/Los_Angeles. r3 finished with only 3/12 outputs after a Node TLS trust failure. Preserve it unchanged; ADR-0022 authorizes a whole r4 cohort under the repaired trust environment. Set NODE_EXTRA_CA_CERTS=/opt/homebrew/etc/openssl@3/cert.pem for every live job, verify its hash against work/runtime-trust-r4.json and preflight unauthenticated Node HTTPS before API work. Do not disable certificate verification. No source changed in this infrastructure repair. Resume the current unfinished experiment rather than starting daily cohorts; never retry r3's non-quota failures.
+The owner canceled daily automation; runs now use owner-launched foreground CLIs. Historical runtime notes follow. r3 finished with only 3/12 outputs after a Node TLS trust failure. Preserve it unchanged; ADR-0022 authorizes a whole r4 cohort under the repaired trust environment. Set NODE_EXTRA_CA_CERTS=/opt/homebrew/etc/openssl@3/cert.pem for every live job, verify its hash against work/runtime-trust-r4.json and preflight unauthenticated Node HTTPS before API work. Do not disable certificate verification. No source changed in this infrastructure repair. Resume the current unfinished experiment rather than starting daily cohorts; never retry r3's non-quota failures.
 
 ## Current development state
 
@@ -157,3 +188,24 @@ P17 is implemented offline in a new isolated source configuration: two fresh 12-
 P18 now has a separate guarded batch runner and 12 saved development cases (180 tracks, 24 paired judge arms). Every context is explicitly synthetic-study commuting, because benchmark contexts were blank. Both arms receive the same film identities and track titles/artists; only context presence differs. This candidate is unqualified: it cannot inherit the original P6 AUC or replace the qualified judge. Complete finite 1–5 scores and uncertainty/null incomplete outcomes are retained separately. Human review remains unfilled and is required before execution; approval must bind the actual reviewed record and its hash. A higher context-arm mean alone is not validation.
 
 Both new runners enforce source/input/runtime identities, saved first outcomes, checkpoints, cooldowns, process inventory and a common model API lock. Legacy jobs retain their own guards; launch serially. Three empty historical P11/P12/P9 locks were reversibly archived after checking their saved finished outcomes and recording evidence hashes; this does not authorize retries or prove process inventory. Sandbox process-inventory denial and the saved provider deadline still block execution; P18 also needs completed human review. No lock was blindly removed, no key or model request was used in this preparation, and no recommendation or judge improvement is claimed. Live product defaults, the original qualified judge, original 12/9 benchmark, held-out answers and completed auxiliary datasets are unchanged. No push or publication.
+
+## December 1 — fixed-lite P16 generation finished
+
+This isolated study used the **old recommendation version**, fixed `gemini-3.5-flash-lite`, and two existing server keys (slot 2 preferred). It did not import the demo application's new P14 repair, reason checks, prompt or slider changes. Only requested playlist length differed between the two study arms; original and full-chain experiments remain separate.
+
+| Outcome | 15-track arm | 10-track arm |
+|---|---:|---:|
+| Planned first non-quota outcomes recorded | 12/12 | 12/12 |
+| Exact requested-length playlists | 10/12 | 12/12 |
+| Retained short outputs | 12 and 14 tracks | None |
+| Median seconds, successful outputs only | 7.292 (n=10) | 6.379 (n=12) |
+| P90 seconds, successful outputs only | 11.586 | 9.850 |
+| Modern-share failures among full outputs | 3/10 | 3/12 |
+| Maximum cumulative model-call events per item | 6 | 6 |
+| Actual HTTP attempts, all segments including rate history | 52 | 47 |
+
+Ten tracks completed more reliably in this 12-item sample. The 0.913-second difference between conditional medians is descriptive: successful subsets differ, and the 15-track arm is incomplete under the exact-length protocol. Conditional artist-match@K was 4.67% (K15, n=10) and 6.67% (K10, n=12); these denominators and item sets are not directly comparable. The automatic common10 mean difference also mixes successful subsets and must not be presented as paired quality lift. Judge scores remain pending, and three complete playlists in each arm fail the unchanged 60% modern-share guard. **No recommendation default was adopted; the product remains at 15 tracks.** The nine-item held-out test remains untouched.
+
+The study made 99 actual HTTP attempts across both arms, including rate interruptions (50 on slot 2, 49 on slot 1). Raw `httpAttemptsTotal` summaries show only the latest process; cumulative numbers above come from the persistent ledger. All previously reviewed non-quota outputs were preserved. Generation finished December 1 at approximately 20:36 Pacific (raw result filenames use December 2 UTC).
+
+Next: fixed-lite P17 compares optional lyrics off/on in fresh cohorts. Its source/runtime checks pass with no applicable saved cooldown, but the agent's actual launch is blocked by `/bin/ps` permission denial, before key or network access. No P17 model request or result has been generated. P18 remains a separate Gemma context-judge candidate pending actual human review. Daily automation remains canceled. Detailed outputs and evidence stay local; only aggregates appear here.

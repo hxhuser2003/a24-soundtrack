@@ -6,6 +6,8 @@ Date: 2026-11-12
 
 Accepted. Supersedes the minimum-10 completion rule in ADR-0017. The streaming format and replacement-profile behavior remain unchanged.
 
+Product length superseded by [ADR-0023](0023-ten-track-default-owner-decision.md) on2026-12-02: new product runs require exactly10. The historical15-track evaluation protocol and exact-length principle remain unchanged.
+
 ## Context
 
 The product promises a grounded 15-track playlist. The original agent prompted for 15 but accepted 10 or more. In the first vibe-dev baseline, only 9 of 12 outputs had 15 tracks; three ended at 11, 14 and 13. The incomplete zero-score experiment also produced three short playlists before exhausting quota.

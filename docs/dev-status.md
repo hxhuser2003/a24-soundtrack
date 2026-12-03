@@ -94,3 +94,46 @@ P17 is implemented offline in a new isolated source configuration: two fresh 12-
 P18 now has a separate guarded batch runner and 12 saved development cases (180 tracks, 24 paired judge arms). Every context is explicitly synthetic-study commuting, because benchmark contexts were blank. Both arms receive the same film identities and track titles/artists; only context presence differs. This candidate is unqualified: it cannot inherit the original P6 AUC or replace the qualified judge. Complete finite 1–5 scores and uncertainty/null incomplete outcomes are retained separately. Human review remains unfilled and is required before execution; approval must bind the actual reviewed record and its hash. A higher context-arm mean alone is not validation.
 
 Both new runners enforce source/input/runtime identities, saved first outcomes, checkpoints, cooldowns, process inventory and a common model API lock. Legacy jobs retain their own guards; launch serially. Three empty historical P11/P12/P9 locks were reversibly archived after checking their saved finished outcomes and recording evidence hashes; this does not authorize retries or prove process inventory. Sandbox process-inventory denial and the saved provider deadline still block execution; P18 also needs completed human review. No lock was blindly removed, no key or model request was used in this preparation, and no recommendation or judge improvement is claimed. Live product defaults, the original qualified judge, original 12/9 benchmark, held-out answers and completed auxiliary datasets are unchanged. No push or publication.
+
+## December 1–3 — product decisions and experiment summaries (moved from the README)
+
+These dated summaries were in the README until December 3. They are kept here as written, with later decisions noted. Full measurements are in the [experiment log](experiment-log.md); the decisions are ADR-0023, ADR-0024 and ADR-0025.
+
+### Current product defaults (December 2)
+
+Ten tracks with P17-B guided lyric checks enabled. The model is asked to check up to three lyrical-theme candidates before finalizing; this does not verify every song. The owner accepted the measured request/latency tradeoff despite remaining modern-share failures and incomplete independent quality validation. [Decision](adr/0024-guided-lyrics-owner-adoption.md).
+
+### December 1 — isolated playlist-length experiment
+
+Fixed-lite P16 generation finished all 24 planned first outcomes using the old recommendation code and only `gemini-3.5-flash-lite`: the 15-track arm completed 10/12 (two short failures retained), while the 10-track arm completed 12/12. Successful-only median times were 7.292 and 6.379 seconds on different subsets, so the 0.913-second difference is not a complete-paired speed result. Three full outputs in each arm still fail the 60% modern-share guard; judge scoring is pending. No default change or held-out evaluation followed. This is separate from the current demo application's P14/reason changes. See the December 1 fixed-lite section in the experiment log. Fixed-lite P17 is prepared but its agent launch is blocked by process-inventory permissions; no P17 results yet. Daily automation is canceled.
+
+### Current playlist length (December 2)
+
+Ten tracks is the owner-selected product default. Fixed-lite P16 completed 12/12 ten-track outputs versus 10/12 fifteen-track outputs. This motivated a product tradeoff, not a demonstrated paired quality win: three complete outputs in each arm failed the modern-share guard, and optional judge scoring stopped after one valid score when the owner declined further 503 retries. Older 15-track screenshots and measurements are historical. The current demo uses a different source/model configuration from that frozen experiment. [Decision and limits](adr/0023-ten-track-default-owner-decision.md).
+
+### December 2 — completed P17 result
+
+Optional-lyrics fixed-lite generation finished 12/12 exact ten-track outputs per arm. Artist match@10 was 7.50% off versus 8.33% on, but only one on-arm item actually used lyrics (four selected tracks out of 120); its artist-match score was unchanged. Two paired items improved, two worsened and eight tied. The on arm has six modern-share failures and one call-cap failure; judge scoring has not run. P17 is not adopted, and lyrics remain off by default (later superseded by P17-B, below). The ten-track product decision is separate. Full metrics and limitations are in the December 2 P17 section of the [experiment log](experiment-log.md).
+
+### December 2 — P17-B explicit lyric guidance
+
+In two fresh matched 12-item fixed-lite cohorts, both ten-track arms completed 12/12. Explicit workflow guidance increased actual lyric use from 0/12 to 11/12 playlists, with 30 selected tracks receiving excerpts (25% coverage). Artist match@10 rose from 5.00% to 8.33%; two inputs improved, one worsened and nine tied. Median latency rose from 6.470 to 7.732 seconds; model HTTP requests rose from 42 to 52, plus 28 lyric HTTP requests. Four guided playlists still failed the per-item modern-share guard; no Gemma judge comparison was run. The workflow is a promising candidate, not an adopted default. Lyrics remain off in the current product (superseded the same day: the owner adopted the guided workflow, see ADR-0024); the ten-track length decision is unchanged. Full analysis is in the December 2 P17-B experiment-log section.
+
+### December 2 — P18 light-model result
+
+The separate uncalibrated light scorer finished all 24 first outcomes on historical inputs. No-context scores were complete for 12/12 cases, but commuting-context scores for only 3/12; six returned unknowns and three lacked required uncertainty explanations. Whole-study means are unavailable, so no valid full A/B score comparison or quality lift is claimed. P18 is not adopted; the existing P6 judge and owner-adopted ten-track/guided-lyrics product remain unchanged. Detailed results stay local; see the P18 fixed-lite section in the experiment log.
+
+### December 2 — completed six-scene P18
+
+The repaired exploratory light scorer completed 84/84 arms; all six contexts have 100% numeric coverage (180 ratings each), compared with 25% complete commuting arms in the earlier single-scene run. Context-fit means /5: commuting 3.24, 3 a.m. 3.41, running 3.20, working 3.34, night driving 3.50, cooking 2.94. Film fit varies by 0.28 points on average relative to matched no-context ratings; the study does not separate call variability from context influence. The pipeline is usable as an auxiliary diagnostic, not a calibrated/independent replacement for P6 or proof of user-preference improvement. No product or judge default changed. Historical fifteen-track inputs, not the current ten-track product, were scored. Full limitations are in the experiment log.
+
+### December 2 — what the scene timing means
+
+P18 judges unchanged historical playlists; it does not generate new playlists conditioned on scenes. No scene-generation A/B quality or latency improvement has been measured. A successful P18 request scores fifteen saved tracks in 1.266 seconds on average; this is not current playlist generation time. The current joint ten-track/guided-lyrics demo configuration has no fresh complete live benchmark or full judge mean. P18 remains offline and adds no online scoring step. See the experiment log for complete timing scope and historical generation measurements.
+
+
+### Scene guidance (owner decision, December 3)
+
+The six listening moments now add explicit soft selection guidance, such as steady rhythm for running and lower distraction for working, while preserving film atmosphere and listener preferences. P19-C was enabled by owner choice, not a demonstrated quality win: conditional common-case context fit was unchanged versus no-scene generation, and the complete planned comparison had retained failures. A three-plus judge score indicates plausible fit under its rubric, not proof that guidance helped. The experimental judge shares the generation model family and has no measured calibration for this task. See [ADR-0025](adr/0025-explicit-scene-guidance-owner-adoption.md).
+
+Set `EXP_SCENE_GUIDANCE=0` to use labels alone. Scene policy versions the replay cache. This combined product revision has not been rebenchmarked; historical fixed-lite times are not website latency guarantees.

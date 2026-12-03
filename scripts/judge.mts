@@ -145,11 +145,15 @@ function mean(xs: number[]): number {
 
 async function score(path: string) {
   const run = JSON.parse(readFileSync(path, "utf8")) as {
+    summary?: { targetTracks?: number };
     results: { id: string; error?: string | null; picks: { artist: string }[]; metrics: Record<string, unknown> | null }[];
     judge?: { model: string; meanScore: number | null; complete: boolean; expectedItems: number; scoredItems: number };
   };
   const byId = new Map(vibe.items.map((i) => [i.id, i]));
-  const eligible = run.results.filter((r) => byId.has(r.id) && !r.error && r.metrics && r.picks.length === 15);
+  // A run records the playlist length it was generated for. Older runs predate
+  // the field and were all fifteen-track runs.
+  const target = run.summary?.targetTracks ?? 15;
+  const eligible = run.results.filter((r) => byId.has(r.id) && !r.error && r.metrics && r.picks.length === target);
   const all: number[] = [];
   for (const r of run.results) if (r.metrics) r.metrics.judgeScore = null;
   function save() {

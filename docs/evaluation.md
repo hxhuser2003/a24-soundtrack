@@ -167,6 +167,8 @@ How they check each other:
 
 ### 4.1 Primary metric: Hit@15
 
+> Since December 3, 2026 the live harness uses K = the product's playlist length (`lib/playlist.ts`, currently 10), so new runs report Hit@10, Recall@10 and NDCG@10. The definitions below are unchanged apart from K. Earlier results are @15 and are not compared with @10 results.
+
 **Headline set: vibe-test** (9 held-out items), after configuration freeze. Use vibe-dev (12 items) for experiments. Inputs are film identities and any original request; labels are fan-associated artists with soundtrack artists removed. The general Reddit benchmark is paused; the curated A24 slice remains secondary. See [ADR-0018](adr/0018-vibe-benchmark-and-test-isolation.md). The synthetic personas below are kept as a 1–2 persona smoke test after code changes.
 
 Hit@15 = share of the 15 picks whose artist is in the answer key, **excluding artists the user named themselves** (in "on repeat" or in their Reddit post). Recall@15 = share of the answer key covered. NDCG@15 = Hit@15 weighted toward the top of the list. All three are averaged per thread or persona (macro average).

@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-test('the agent retries a 14-track response before reporting a completed playlist', () => {
+test('the agent retries a 9-track response before reporting a completed playlist', () => {
   const dir = mkdtempSync(join(tmpdir(), 'a24-agent-'));
   const fixture = join(dir, 'llm.mjs');
   writeFileSync(fixture, `
@@ -14,7 +14,7 @@ test('the agent retries a 14-track response before reporting a completed playlis
     export async function streamWithTools(_messages, _tools, opts) {
       calls++;
       const lines = [JSON.stringify({profile: {archetype: 'Fixture', tagline: 'Fixture', portrait: 'Fixture', axes: {acoustic_to_electronic: 50, warm_to_cold: 50, still_to_restless: 50, intimate_to_epic: 50}}})];
-      for (let n = 1; n <= (calls === 1 ? 14 : 15); n++) lines.push(JSON.stringify({id: 'dz:' + n, signal: 'theme', why: 'Fixture'}));
+      for (let n = 1; n <= (calls === 1 ? 9 : 10); n++) lines.push(JSON.stringify({id: 'dz:' + n, signal: 'theme', why: 'Fixture'}));
       const content = lines.join('\\n');
       opts.onText(content);
       return {role: 'assistant', content};
@@ -48,7 +48,7 @@ test('the agent retries a 14-track response before reporting a completed playlis
     assert.equal(child.status, 0, child.stderr);
     const result = JSON.parse(child.stdout);
     assert.equal(result.rounds, 2);
-    assert.equal(result.finalPicks, 15);
+    assert.equal(result.finalPicks, 10);
   } finally { rmSync(dir, {recursive:true, force:true}); }
 });
 
@@ -103,12 +103,12 @@ function runScripted(script: string, env: Record<string, string> = {}) {
 test('with both questions skipped, no pick keeps the "From your answers" signal', () => {
   const result = runScripted(`return Array.from({length: 15}, (_, i) => ({id: 'dz:' + (i + 1), signal: 'you', why: 'Fixture reason here.'}));`);
   assert.equal(result.rounds, 1);
-  assert.equal(result.tracks.length, 15);
+  assert.equal(result.tracks.length, 10);
   assert.ok(result.tracks.every(t => t.signal === 'bridge'));
 });
 
 test('a reason naming an unpicked title goes back for repair, or is stripped on the last turn', () => {
-  const script = `return Array.from({length: 15}, (_, i) => ({id: 'dz:' + (i + 1), signal: 'theme',
+  const script = `return Array.from({length: 10}, (_, i) => ({id: 'dz:' + (i + 1), signal: 'theme',
     why: calls === 1 && i === 3 ? 'Soft and slow, like the porch in Pearl.' : i === 5 ? 'The song you have on repeat, slowed down and stretched out.' : 'Fixture reason here.'}));`;
   // One repair round; the reason that is still bad after it is stripped.
   const repaired = runScripted(script);
@@ -118,7 +118,7 @@ test('a reason naming an unpicked title goes back for repair, or is stripped on 
   // A single-turn run has no repair round: strip right away.
   const stripped = runScripted(script, {EXP_MAX_ROUNDS: '1'});
   assert.equal(stripped.rounds, 1);
-  assert.equal(stripped.tracks.length, 15);
+  assert.equal(stripped.tracks.length, 10);
   assert.equal(stripped.tracks[3].why, 'Soft and slow.');
   assert.equal(stripped.tracks[5].why, 'Slowed down and stretched out.');
 });

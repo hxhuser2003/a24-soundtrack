@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 // Exercise the real CLI, replacing only the external model API.
-function calibration(partial = false, quota = false, invalidTypes = false, scoreArtists?: string[]) {
+function calibration(partial = false, quota = false, invalidTypes = false, scoreArtists?: string[], targetTracks?: number) {
   const dir = mkdtempSync(join(tmpdir(), 'a24-judge-'));
   mkdirSync(join(dir, 'evals/vibe'), { recursive: true });
   mkdirSync(join(dir, 'evals/results'), { recursive: true });
@@ -39,7 +39,7 @@ function calibration(partial = false, quota = false, invalidTypes = false, score
     let scored: { results: { metrics: { judgeScore: number | null } }[]; judge: { complete: boolean; meanScore: number | null } } | undefined;
     if (scoreArtists) {
       const scorePath = join(dir, 'run.json');
-      writeFileSync(scorePath, JSON.stringify({ results: [{ id: 'dev-a', picks: scoreArtists.map(artist => ({artist})), metrics: {} }] }));
+      writeFileSync(scorePath, JSON.stringify({ ...(targetTracks ? { summary: { targetTracks } } : {}), results: [{ id: 'dev-a', picks: scoreArtists.map(artist => ({artist})), metrics: {} }] }));
       const scoring = spawnSync(process.execPath, ['--import', join(dir, 'mock.mjs'), '--import', resolve('node_modules/tsx/dist/loader.mjs'), resolve('scripts/judge.mts'), '--score', scorePath], { cwd: dir, encoding: 'utf8', timeout: 15000, env: {...process.env, GEMINI_API_KEY: 'test-placeholder', JUDGE_PRESET: 'gemma'} });
       assert.equal(scoring.status, 0, scoring.stderr);
       scored = JSON.parse(readFileSync(scorePath, 'utf8'));
@@ -79,6 +79,18 @@ test('run scoring cannot average an incomplete artist response into a valid scor
 
 test('short playlists are excluded from completed-playlist judge scoring', () => {
   const run = calibration(false, false, false, Array(14).fill('Alpha')).scored!;
+  assert.equal(run.judge.meanScore, null);
+  assert.equal(run.judge.complete, false);
+});
+
+test('a run scores playlists of the length it was generated for', () => {
+  const run = calibration(false, false, false, Array(10).fill('Alpha'), 10).scored!;
+  assert.equal(run.results[0].metrics.judgeScore, 5);
+  assert.equal(run.judge.complete, true);
+});
+
+test('a fifteen-track playlist does not count as complete in a ten-track run', () => {
+  const run = calibration(false, false, false, Array(15).fill('Alpha'), 10).scored!;
   assert.equal(run.judge.meanScore, null);
   assert.equal(run.judge.complete, false);
 });

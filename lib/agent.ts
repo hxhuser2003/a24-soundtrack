@@ -1,3 +1,5 @@
+import { formatListeningMoment } from "./scene-guidance";
+import { PLAYLIST_TRACKS } from "./playlist";
 // The music-supervisor agent: the model plans, calls catalog tools, and
 // finishes by picking track ids from the pool those tools filled.
 import type OpenAI from "openai";
@@ -5,6 +7,8 @@ import * as z from "zod/v4";
 import type { Film } from "./films";
 import { streamWithTools } from "./llm";
 import { checkLyrics } from "./lyrics";
+import { lyricsToolDescription, lyricsWorkflow } from "./lyrics-guidance";
+import { LYRICS_ENABLED as LYRICS, LYRICS_GUIDANCE } from "./lyrics-policy";
 import { stripProblems, whyProblems } from "./reasons";
 import {
   artistTopTracks,
@@ -15,7 +19,7 @@ import {
   type Candidate,
 } from "./tools";
 
-const TARGET_TRACKS = 15;
+const TARGET_TRACKS = PLAYLIST_TRACKS;
 
 // Latency experiments (docs/roadmap.md P11-P13), off by default:
 // EXP_MAX_ROUNDS caps the turns, EXP_SHORT_OUTPUT=1 asks for a shorter portrait
@@ -30,9 +34,8 @@ const PLAN_EXECUTE = process.env.EXP_PLAN_EXECUTE === "1";
 // EXP_COMPACT_TOOLS=1: tool results as short "id | title — artist" lines
 // instead of JSON, so later turns read fewer tokens (roadmap P15).
 const COMPACT_TOOLS = process.env.EXP_COMPACT_TOOLS === "1";
-// EXP_LYRICS=1: a check_lyrics tool so a theme pick can be checked against
-// what the song is actually about (M5, roadmap P5).
-const LYRICS = process.env.EXP_LYRICS === "1";
+// P17-B guided lyric checks are enabled by default (ADR-0024).
+// EXP_LYRICS=0 disables them; the tool handler also honors that opt-out.
 
 export type AgentEvent =
   | { type: "thinking"; round: number }
@@ -112,7 +115,7 @@ function tools(): OpenAI.ChatCompletionTool[] {
       ? [
           fn(
             "check_lyrics",
-            "A short lyrics excerpt for a track id from the pool, to check that a theme pick is really about what the films are about. Use it on theme picks you are unsure of, in parallel.",
+            lyricsToolDescription(LYRICS_GUIDANCE),
             { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
           ),
         ]
@@ -137,10 +140,12 @@ How to work:
 2. Then explore: related_artists / artist_top_tracks around artists that fit the themes and look, and more search_tracks for songs you have in mind.
 ${
     PLAN_EXECUTE
-      ? "You get exactly one turn of searching: in your first turn, request every search you will need at once (15-25 calls, in parallel). After the results come back, write the playlist."
+      ? (LYRICS && LYRICS_GUIDANCE === "guided"
+          ? "In your first turn, request every catalog search you will need at once (15-25 calls, in parallel). After the results come back, use the next tool turn for the lyrics workflow, then write the playlist."
+          : "You get exactly one turn of searching: in your first turn, request every search you will need at once (15-25 calls, in parallel). After the results come back, write the playlist.")
       : "3. Make several tool calls per turn, in parallel. Aim to write the playlist by your third or fourth turn."
   }
-${LYRICS ? "Before writing, check_lyrics on theme picks whose lyrics you are not sure of; drop a pick whose lyrics are about something else.\n" : ""}4. The playlist mixes theme and visual picks first, then you and bridge; at most ${MAX_SCORE_PICKS} score picks. No artist more than twice.
+${LYRICS ? lyricsWorkflow(LYRICS_GUIDANCE) : ""}4. The playlist mixes theme and visual picks first, then you and bridge; at most ${MAX_SCORE_PICKS} score picks. No artist more than twice.
 
 When you have enough candidates, stop calling tools and write the playlist as plain text: one JSON object per line, nothing else, no code fences.
 First line: {"profile": {"archetype": "2-6 word evocative name", "tagline": "one punchy line", "portrait": "${PORTRAIT_WORDS} words, second person, specific and a little uncanny", "axes": {"acoustic_to_electronic": 0-100, "warm_to_cold": 0-100, "still_to_restless": 0-100, "intimate_to_epic": 0-100}}}
@@ -171,7 +176,7 @@ function userPrompt(films: Film[], moment: string, onRepeat: string, request?: s
     .join("\n");
   const picks = films.length === 5 ? "Their five picks" : `Their pick${films.length === 1 ? "" : "s"}`;
   const asked = request ? `\n\nIn their own words:\n${request}` : "";
-  return `${picks}:\n${list}\n\nWhen they usually listen: ${moment || "(not answered)"}\nA song they have on repeat lately: ${onRepeat || "(not answered)"}${asked}${soundtracks}`;
+  return `${picks}:\n${list}\n\nWhen they usually listen: ${formatListeningMoment(moment) || "(not answered)"}\nA song they have on repeat lately: ${onRepeat || "(not answered)"}${asked}${soundtracks}`;
 }
 
 function parseArgs(raw: string): Record<string, unknown> {
@@ -277,7 +282,8 @@ export async function runAgent(
   ];
   let toolCalls = 0;
   const turnSeconds: number[] = [];
-  // Plan-execute: search once, then write. If that playlist comes up short
+  // Plan-execute: search once, then write (guided lyrics gets a tool turn first).
+  // The combined mode keeps the existing four-round budget. If the playlist comes up short
   // (small models often search too little), one more search turn and a final
   // write turn repair it instead of failing the run.
   const maxRounds = PLAN_EXECUTE ? 4 : MAX_ROUNDS;
@@ -287,7 +293,7 @@ export async function runAgent(
 
   for (let round = 1; round <= maxRounds; round++) {
     const last = round === maxRounds;
-    const writeOnly = last || (PLAN_EXECUTE && round === 2);
+    const writeOnly = last || (PLAN_EXECUTE && round === (LYRICS && LYRICS_GUIDANCE === "guided" ? 3 : 2));
     if (writeOnly && round > 1) {
       messages.push({ role: "user", content: "That's all the searching. Write the playlist now, in the line format." });
     }
@@ -379,7 +385,7 @@ export async function runAgent(
             break;
           }
           case "check_lyrics": {
-            const r = await checkLyrics(pool.get(str("id")));
+            const r = await checkLyrics(pool.get(str("id")), undefined, LYRICS);
             summary = "error" in r ? "unknown id" : !r.found ? "no lyrics found" : "instrumental" in r ? "instrumental" : `${r.title} — ${r.artist}`;
             result = r;
             break;
