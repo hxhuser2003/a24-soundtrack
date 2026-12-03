@@ -123,8 +123,10 @@ const T = {
     get: "Get a free key at Google AI Studio",
     placeholder: "Paste your Gemini API key",
     save: "Save and develop",
+    saveOnly: "Save key",
     forget: "Forget my key",
     privacy: "Kept only in this browser. Sent to the server only to call Gemini for your run; never stored or logged there.",
+    shared: "Running on a free shared Gemini key",
     open: "Use your own Gemini key",
     using: "Using your Gemini key",
     change: "Change",
@@ -204,7 +206,9 @@ export default function Home() {
     setKeyDraft("");
     setKeyOpen(false);
     setKeyNeeded(false);
-    generate(true, k);
+    // Only a run that stopped for want of a key restarts; a key saved from
+    // the header is simply used for the next run.
+    if (keyNeeded) generate(true, k);
   }
 
   function forgetKey() {
@@ -486,7 +490,7 @@ export default function Home() {
           onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && keyDraft.trim() && saveKey()}
         />
         <button className="btn dark" disabled={!keyDraft.trim()} onClick={saveKey}>
-          {T.key.save} →
+          {keyNeeded ? `${T.key.save} →` : T.key.saveOnly}
         </button>
       </div>
       {keyError && (
@@ -501,14 +505,7 @@ export default function Home() {
         </button>
       )}
     </div>
-  ) : (
-    <p className="keyline">
-      {apiKey ? `${T.key.using} · ` : ""}
-      <button className="link" onClick={() => setKeyOpen(true)}>
-        {apiKey ? T.key.change : T.key.open}
-      </button>
-    </p>
-  );
+  ) : null;
 
   return (
     <main className="wrap">
@@ -516,7 +513,14 @@ export default function Home() {
         <button className="brand" onClick={reset}>
           {T.title}
         </button>
+        <p className="keyline">
+          {apiKey ? T.key.using : T.key.shared} ·{" "}
+          <button className="link" aria-expanded={keyOpen} onClick={() => setKeyOpen(!keyOpen || keyNeeded)}>
+            {apiKey ? T.key.change : T.key.open}
+          </button>
+        </p>
       </header>
+      {!keyNeeded && keyPanel}
 
       {step === "pick" && (
         <>
@@ -608,7 +612,7 @@ export default function Home() {
             <button className="link" onClick={() => setStep("pick")}>{T.back}</button>
           </div>
           {error && <p className="error">{error}</p>}
-          {keyOpen && keyPanel}
+          {keyNeeded && keyPanel}
         </section>
       )}
 
@@ -704,7 +708,6 @@ export default function Home() {
         </section>
       )}
 
-      {step === "ask" && !keyOpen && keyPanel}
       <p className="disclaimer">{T.disclaimer}</p>
     </main>
   );

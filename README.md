@@ -87,7 +87,7 @@ The free Gemini tier allows about 20 requests per model per day. One run uses 2 
 
 **More runs per day:** create a second free key in a *different* Google Cloud project (quota is counted per project) and add it to `.env.local` as `GEMINI_API_KEY_2=`. When a model runs out of quota on one key, the server uses the key that still has the better model. Up to `GEMINI_API_KEY_5` is read.
 
-**Visitors' own keys:** when the server's keys run out (or one visitor makes more than 30 runs in a day), the page shows a **Use your own Gemini API key** box. A visitor can paste their own free key and the run starts again on their quota. That key is saved only in their browser, with a **Forget my key** button. It is sent to the server only to call Gemini for that run, and is never stored or logged; the server keeps only a short hash of it to track which models are out of quota. Anyone can also open this box from the **Use your own Gemini key** link on the questions page.
+**Visitors' own keys:** when the server's keys run out (or one visitor makes more than 30 runs in a day), the page shows a **Use your own Gemini API key** box. A visitor can paste their own free key and the run starts again on their quota. That key is saved only in their browser, with a **Forget my key** button. It is sent to the server only to call Gemini for that run, and is never stored or logged; the server keeps only a short hash of it to track which models are out of quota. Anyone can also open this box at any time from the **Use your own Gemini key** link at the top right of every page; a key saved there is used from the next run on.
 
 ## 8. If something goes wrong
 

@@ -7,6 +7,10 @@ All notable changes to Afterimage (formerly Score of You). Format follows [Keep 
 
 ## [Unreleased]
 
+### December 3 — own-key link in the header
+
+- The "use your own Gemini key" link moved from the bottom of the questions page to the top right of every page, next to a note that the demo runs on a free shared Gemini key. Saving a key there no longer starts a run; the key is used from the next run on. When a run stops for lack of quota, the key box still opens by itself and restarts the run.
+
 ### December 3 — plan/execute (P14) on by default
 
 - The agent requests its catalog searches together in one turn, then writes, unless `EXP_PLAN_EXECUTE=0`. The website, the evaluator and fresh clones now run the same loop; before this, only launches that set the variable used it.
