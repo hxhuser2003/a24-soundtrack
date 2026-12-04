@@ -1,5 +1,9 @@
 # Model Card: Afterimage recommender (prompted agent)
 
+## December 3 — final P7 result
+
+The current combined product at `0f9a544` completed **9/9 ten-track playlists** and **9/9 valid judge outputs** on the final held-out film inputs. Mean exploratory film fit is **3.86/5**, scene fit **3.21/5**; generation mean/median/P90 is **37.91/33.80/114.18 seconds**. Two playlists fail the original per-item 60% post-2015 floor, despite 66.67% overall recency. This is not an all-guardrails pass or a matched baseline improvement. The same-family lite judge is uncalibrated for this task and does not inherit P6 Gemma's AUC. Scenes were assigned synthetically; each has only one or two cases. The owner skipped the proposed new twelve-item integrated development baseline. The held-out set is now consumed; preserve this final result without tuning or selective reruns. See the [aggregate P7 report](evaluations/2026-12-03-p7-final.md) for timing scope, scene breakdown, request accounting and limitations. Earlier dated sections below are historical snapshots.
+
 Format follows Mitchell et al., *Model Cards for Model Reporting* (2019). No weights are trained here: the "model" is a fixed configuration of hosted LLMs, prompt, tools and code rules. Local-model/fine-tuning work is outside the current active plan.
 
 - **Last updated:** 2026-12-03
@@ -14,7 +18,7 @@ Format follows Mitchell et al., *Model Cards for Model Reporting* (2019). No wei
 | Our part | System prompt (`lib/agent.ts`), film notes (`lib/films.ts`, `lib/themes.ts`), three Deezer catalog tools plus server-side soundtrack prefetch (`lib/tools.ts`), and code rules applied to each streamed pick line |
 | Inputs | 1–5 A24 film IDs; optional listening moment; optional "song on repeat"; in evals, the poster's own request text |
 | Outputs | Archetype, tagline, 60–90-word portrait, four taste axes (0–100), 10 tracks, each with a signal label and a ≤ 20-word reason; written as streamed JSON lines ([ADR-0017](adr/0017-stream-playlist-as-text-lines.md)) |
-| Code-enforced rules | Picks only from tool-returned IDs; ≤ 2 per artist; ≤ 2 soundtrack picks; ≤ 1 by the artist the visitor named; no duplicates; exactly 15 valid picks or keep searching; ≤ 6 turns |
+| Code-enforced rules | Picks only from tool-returned IDs; ≤ 2 per artist; ≤ 2 soundtrack picks; ≤ 1 by the artist the visitor named; no duplicates; exactly 10 valid picks or keep searching; default guided-lyrics plan/execute budget 5 rounds |
 | Decision records | [ADR-0002](adr/0002-ground-picks-in-tool-results.md), [0004](adr/0004-gemini-free-tier-with-fallback.md), [0006](adr/0006-theme-and-look-over-soundtrack.md), [0007](adr/0007-no-artist-names-in-prompts.md) |
 
 ## Intended use
@@ -56,7 +60,7 @@ Defined in [evaluation.md §4](evaluation.md):
 
 | Set | What | Status |
 |---|---|---|
-| vibe-test | 9 held-out film-vibe items | Pending configuration freeze |
+| vibe-test | 9 held-out film-vibe items | P7 complete: 9/9 exact-ten and valid scoring; film/scene fit 3.86/3.21, exploratory judge |
 | vibe-dev | 12 frozen fan-vibe items | r4 finished 9/12; P3 quota-interrupted |
 | Reddit A24 slice | 14 curated threads | Secondary check; general collection paused |
 | Synthetic personas | 12 Claude-written personas; smoke tests only ([ADR-0009](adr/0009-recommender-not-claude-for-evals.md)) | ✅ 6 run |
@@ -205,4 +209,4 @@ The repaired exploratory light scorer completed 84/84 arms; all six contexts hav
 
 ### December 3: owner-selected scene guidance
 
-Recognized UI moments add the exact P19-C soft selection preferences in the generator's user prompt, expanded server-side. Empty/unsupported moments remain unchanged; `EXP_SCENE_GUIDANCE=0` restores labels only. Replay cache identity includes scene policy. No audio/BPM/lyric verification is added by this formatter. P19's same-family uncalibrated judge measured film and context fit separately and did not demonstrate a stable joint gain; three-plus ratings are not causal evidence. Adoption is the owner's product choice (ADR-0025), with all original failures preserved. This combined product revision/provider chain has no fresh complete latency or quality benchmark.
+Recognized UI moments add the exact P19-C soft selection preferences in the generator's user prompt, expanded server-side. Empty/unsupported moments remain unchanged; `EXP_SCENE_GUIDANCE=0` restores labels only. Replay cache identity includes scene policy. No audio/BPM/lyric verification is added by this formatter. P19's same-family uncalibrated judge measured film and context fit separately and did not demonstrate a stable joint gain; three-plus ratings are not causal evidence. Adoption is the owner's product choice (ADR-0025), with all original failures preserved. At that adoption point the combined revision had no new benchmark; the subsequent December 3 P7 result above evaluates the combined product at `0f9a544`, without a matched improvement claim.

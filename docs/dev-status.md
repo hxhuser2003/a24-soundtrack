@@ -1,5 +1,9 @@
 # Development status
 
+## December 3 — final P7 result
+
+The current combined product at `0f9a544` completed **9/9 ten-track playlists** and **9/9 valid judge outputs** on the final held-out film inputs. Mean exploratory film fit is **3.86/5**, scene fit **3.21/5**; generation mean/median/P90 is **37.91/33.80/114.18 seconds**. Two playlists fail the original per-item 60% post-2015 floor, despite 66.67% overall recency. This is not an all-guardrails pass or a matched baseline improvement. The same-family lite judge is uncalibrated for this task and does not inherit P6 Gemma's AUC. Scenes were assigned synthetically; each has only one or two cases. The owner skipped the proposed new twelve-item integrated development baseline. The held-out set is now consumed; preserve this final result without tuning or selective reruns. See the [aggregate P7 report](evaluations/2026-12-03-p7-final.md) for timing scope, scene breakdown, request accounting and limitations. Earlier dated sections below are historical snapshots.
+
 Lab-notebook material moved out of the README on December 1, 2026, unchanged. For the current picture, start with the [system card](system-card.md) and the [experiment log](experiment-log.md).
 
 ## Who it is for and why
@@ -136,4 +140,4 @@ P18 judges unchanged historical playlists; it does not generate new playlists co
 
 The six listening moments now add explicit soft selection guidance, such as steady rhythm for running and lower distraction for working, while preserving film atmosphere and listener preferences. P19-C was enabled by owner choice, not a demonstrated quality win: conditional common-case context fit was unchanged versus no-scene generation, and the complete planned comparison had retained failures. A three-plus judge score indicates plausible fit under its rubric, not proof that guidance helped. The experimental judge shares the generation model family and has no measured calibration for this task. See [ADR-0025](adr/0025-explicit-scene-guidance-owner-adoption.md).
 
-Set `EXP_SCENE_GUIDANCE=0` to use labels alone. Scene policy versions the replay cache. This combined product revision has not been rebenchmarked; historical fixed-lite times are not website latency guarantees.
+Set `EXP_SCENE_GUIDANCE=0` to use labels alone. Scene policy versions the replay cache. This combination was subsequently evaluated in the December 3 P7 final test above; historical fixed-lite times remain separate and are not website latency guarantees.

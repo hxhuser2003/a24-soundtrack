@@ -1020,6 +1020,14 @@ After the tradeoff was explained, the owner explicitly accepted C on December 3.
 - Code review follow-up: with guided lyrics, the four-round budget had no repair search left after the first write, so a nine-track first write could end the run short. Plan/execute now uses five rounds in that case (search, lyrics, write, repair search, write); calls stay under the cap of 6. A new test covers it, and another checks that an unset variable means plan/execute.
 - The source fingerprint changes with this edit, so any later live run starts a new baseline. 43 offline tests and the TypeScript check pass; no API calls were made.
 
+## December 3 — P7 final held-out evaluation completed
+
+The owner-authorized final run of frozen product `0f9a544` completed 9/9 exact-ten playlists and 9/9 complete numeric judge outputs (90 track score pairs). Mean film fit is 3.85556/5 and scene fit 3.21111/5; generation mean/median/nearest-rank P90 is 37.912/33.795/114.180 seconds. Generation time includes in-attempt fallback and tool waits but excludes evaluator postchecks, separate scoring and between-run cooldowns. The current product is now evaluated; earlier statements that the held-out set is untouched or that this combination has no benchmark are historical.
+
+The owner skipped the proposed new twelve-item integrated dev baseline. Scenes were predeclared synthetic inputs across six situations, not observed user preferences; hidden artist reference answers were omitted and reference match metrics were not used. This final descriptive test is not a paired estimate of improvement, an isolated scene-guidance comparison or a full pass of the original adoption protocol. Two playlists fail the unchanged per-item 60% modern-share rule (30% and 40%), despite 66.67% overall. Grounding, artist/score caps and maximum model-call events of six passed the evaluator checks; version keyword screening is not independent recording verification.
+
+Generation made 35 model requests (31 successes, two controlled client-aborts, two busy responses). Judging made ten (nine successes and one retained 503); completed scoring was resumed after cooldown without regenerating playlists. The judge is fixed same-family gemini-3.5-flash-lite, exploratory and uncalibrated for this task; original P6 AUC 0.773 does not transfer. Empty startup failures were repaired only in an isolated r2 harness; no prior P7 API outcome existed to merge. All final processes are finished, with no in-flight request. The [aggregate-only report](evaluations/2026-12-03-p7-final.md) contains scene results and full limitations. Detailed data remain local. The final test is consumed and must not be reused to tune or resample.
+
 ## 11. To do
 
 Open work lives in [roadmap.md](roadmap.md); finished work in the [CHANGELOG](../CHANGELOG.md). One item tracked there as P10:

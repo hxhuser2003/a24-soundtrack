@@ -1,5 +1,9 @@
 # System Card: Afterimage
 
+## December 3 — final P7 result
+
+The current combined product at `0f9a544` completed **9/9 ten-track playlists** and **9/9 valid judge outputs** on the final held-out film inputs. Mean exploratory film fit is **3.86/5**, scene fit **3.21/5**; generation mean/median/P90 is **37.91/33.80/114.18 seconds**. Two playlists fail the original per-item 60% post-2015 floor, despite 66.67% overall recency. This is not an all-guardrails pass or a matched baseline improvement. The same-family lite judge is uncalibrated for this task and does not inherit P6 Gemma's AUC. Scenes were assigned synthetically; each has only one or two cases. The owner skipped the proposed new twelve-item integrated development baseline. The held-out set is now consumed; preserve this final result without tuning or selective reruns. See the [aggregate P7 report](evaluations/2026-12-03-p7-final.md) for timing scope, scene breakdown, request accounting and limitations. Earlier dated sections below are historical snapshots.
+
 A one-page overview of the whole product: what it does, how it works, how well, and where it falls short. Details: [design.md](design.md) (architecture), [model-card.md](model-card.md) (the recommender), [evaluation.md](evaluation.md) (metrics), [roadmap.md](roadmap.md) (what's next).
 
 - **Last updated:** 2026-12-03 · **Version:** v0.3 ([CHANGELOG](../CHANGELOG.md))
@@ -20,7 +24,7 @@ The agent's work streams live while it runs.
 ## How it works
 
 1. A **Gemini agent** reads what the chosen films are about (themes), how they look, and their music, plus the visitor's answers.
-2. The server prefetches soundtracks; the agent **searches Deezer** with song search, related artists and artist top tracks. Every track enters the candidate pool. Lyrics checking is optional and experimental.
+2. The server prefetches soundtracks; the agent **searches Deezer** with song search, related artists and artist top tracks. Every track enters the candidate pool. Guided lyric checking is enabled in the owner-selected configuration, with an opt-out; retrieved evidence is partial.
 3. It finishes by picking 10 tracks. **Code accepts only tracks from that pool**, so it can't recommend a song that doesn't exist. Code also enforces variety rules (≤ 2 per artist, ≤ 2 soundtrack picks).
 
 **Design lineage:** Spotify's Text2Tracks (grounded generation) and KAIST's TalkPlay-Tools (LLM tool calling for music). See [references.md](references.md).
@@ -30,10 +34,10 @@ The agent's work streams live while it runs.
 | Measure | Result | Status |
 |---|---|---|
 | Output IDs outside the candidate pool | Rejected by code | Mechanical grounding constraint |
-| Match with fan vibe labels (Hit@15, held-out vibe-test) | — | Pending configuration freeze |
+| Final P7 held-out film/scene fit (LLM, 1–5) | 3.86 / 3.21; 9/9 complete playlists and scores | Exploratory same-family judge; no reference-match quality claim |
 | Match with synthetic personas (Hit@15, 6 personas) | 36% | ✅ smoke test only |
 | Which signal works | Theme picks 53%, soundtrack picks 8% (synthetic) | ✅; recheck on real data |
-| Diagnostic run time | p50 9-19 s; p90 74-111 s | Archive runs; current r4 pending |
+| Final P7 generation time | Mean 37.91 s; p50 33.80 s; p90 114.18 s | Nine cases; includes in-attempt fallback, excludes judging/cooldown gaps |
 | API tier | Free APIs only | Quota-bound |
 | Simulated user walkthrough (7 AI personas, 6 live runs, 2026-12-01) | 6/6 runs gave 15 songs in ~22-47 s; simulated fit 3-4 of 5 | Not real user feedback ([log](experiment-log.md#december-1--simulated-user-walkthrough)) |
 
@@ -42,7 +46,7 @@ The agent's work streams live while it runs.
 - **Quota-bound:** free models queue at peak times and impose per-model request limits; actual runs per day depend on tool rounds and fallback failures.
 - **Uncurated titles:** 186 of 210 titles have no hand-written notes, so they rely on the model's knowledge.
 - **Catalog:** only songs on Deezer; English-language and Western music is overrepresented.
-- **Reasons:** explanations can misdescribe a song. A code check removes reasons that name an unpicked film or invent the visitor's answers, and reasons are asked to describe sound rather than lyrics. In a small Claude-labeled audit, about 2% of reasons were still clearly wrong, and about 1 per playlist was a stretch. Lyrics verification exists only behind the unadopted EXP_LYRICS experiment.
+- **Reasons:** explanations can misdescribe a song. A code check removes reasons that name an unpicked film or invent the visitor's answers, and reasons are asked to describe sound rather than lyrics. In a small Claude-labeled audit, about 2% of reasons were still clearly wrong, and about 1 per playlist was a stretch. The owner-adopted guided workflow can check retrieved lyric excerpts, but does not verify every selected song or every explanation.
 - **Popularity bias:** LLMs lean toward well-known artists; this is tracked, not solved.
 - **Same artists across different films:** in a simulated walkthrough, Mitski appeared in 5 of 6 playlists built from very different film sets, and each list used only 2 tracks from the films' own music.
 - **No real user feedback yet:** usability so far comes from the owner's own run and a simulated persona walkthrough.
@@ -57,7 +61,7 @@ The agent's work streams live while it runs.
 
 ## What's next
 
-Complete the sourced-theme feasibility work and remaining judge scoring, settle the development configuration, then run the held-out set once. See [roadmap.md](roadmap.md).
+P7 final evaluation is complete and the held-out set is consumed. Sourced-theme feasibility and historical scoring backlogs remain separate optional work in [roadmap.md](roadmap.md); they are not reasons to rerun or tune against P7.
 
 ## Current development snapshot — November 26, 2026
 
@@ -166,4 +170,4 @@ The repaired exploratory light scorer completed 84/84 arms; all six contexts hav
 
 ### December 3: owner-selected scene guidance
 
-Recognized UI moments add the exact P19-C soft selection preferences in the generator's user prompt, expanded server-side. Empty/unsupported moments remain unchanged; `EXP_SCENE_GUIDANCE=0` restores labels only. Replay cache identity includes scene policy. No audio/BPM/lyric verification is added by this formatter. P19's same-family uncalibrated judge measured film and context fit separately and did not demonstrate a stable joint gain; three-plus ratings are not causal evidence. Adoption is the owner's product choice (ADR-0025), with all original failures preserved. This combined product revision/provider chain has no fresh complete latency or quality benchmark.
+Recognized UI moments add the exact P19-C soft selection preferences in the generator's user prompt, expanded server-side. Empty/unsupported moments remain unchanged; `EXP_SCENE_GUIDANCE=0` restores labels only. Replay cache identity includes scene policy. No audio/BPM/lyric verification is added by this formatter. P19's same-family uncalibrated judge measured film and context fit separately and did not demonstrate a stable joint gain; three-plus ratings are not causal evidence. Adoption is the owner's product choice (ADR-0025), with all original failures preserved. At that adoption point the combined revision had no new benchmark; the subsequent December 3 P7 result above evaluates product `0f9a544`, without a matched improvement claim.

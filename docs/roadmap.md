@@ -1,5 +1,9 @@
 # Roadmap
 
+## December 3 — final P7 result
+
+The current combined product at `0f9a544` completed **9/9 ten-track playlists** and **9/9 valid judge outputs** on the final held-out film inputs. Mean exploratory film fit is **3.86/5**, scene fit **3.21/5**; generation mean/median/P90 is **37.91/33.80/114.18 seconds**. Two playlists fail the original per-item 60% post-2015 floor, despite 66.67% overall recency. This is not an all-guardrails pass or a matched baseline improvement. The same-family lite judge is uncalibrated for this task and does not inherit P6 Gemma's AUC. Scenes were assigned synthetically; each has only one or two cases. The owner skipped the proposed new twelve-item integrated development baseline. The held-out set is now consumed; preserve this final result without tuning or selective reruns. See the [aggregate P7 report](evaluations/2026-12-03-p7-final.md) for timing scope, scene breakdown, request accounting and limitations. Earlier dated sections below are historical snapshots.
+
 ## December 3 — P19-C accepted as a product choice
 
 P19 generation/scoring is finished with failures retained (34/36 full playlists; 32/34 complete valid judge outputs). No stable joint quality gain was demonstrated. The owner nevertheless explicitly accepted the six soft scene preferences, including approximately 0.8-second mean overhead versus label-only in the frozen fixed-lite experiment. Local integration, opt-out and cache-policy isolation are documented in ADR-0025. This is not a full protocol pass, calibrated scene judge, current-product benchmark or authorization to repeat the held-out test. Preserve immutable snapshots; later experiments require new source-identified baselines.
@@ -7,7 +11,7 @@ P19 generation/scoring is finished with failures retained (34/36 full playlists;
 
 Only decided work that is not finished. Finished measurements go in [experiment-log.md](experiment-log.md), changes in [CHANGELOG](../CHANGELOG.md), and decisions in [adr/](adr/).
 
-Last updated: 2026-12-02 (owner adopts ten tracks and guided lyrics)
+Last updated: 2026-12-03 (P7 final evaluation completed)
 
 The headline benchmark is the frozen film-vibe set: 12 development items and 9 held-out test items ([ADR-0018](adr/0018-vibe-benchmark-and-test-isolation.md)). Use development data for all experiments and judge calibration. The general Reddit collection is paused; the 14-thread A24 slice is a secondary check. All collected data and detailed evaluation outputs remain local.
 
@@ -16,7 +20,7 @@ The headline benchmark is the frozen film-vibe set: 12 development items and 9 h
 | P1 | Expand and independently validate the separate auxiliary dataset; current small pilot: 8 records / 55 artist labels | Preserve frozen dev/test set |
 | H1 | Separate Hydrogen12-item dev baseline: existing-key tool/multi-turn/stream compatibility passed; verify actual project free quota, distinct model/config/label | Owner-requested API candidate; no default adoption |
 | Freeze | Adopt only measured winners; write an ADR for each | Experiments |
-| P7 | Run vibe-test once on the frozen configuration; update README and cards | Freeze |
+| P7 (completed December 3) | Final 9/9 generation and scoring; [aggregate report](evaluations/2026-12-03-p7-final.md). No repeat or tuning on these cases. | Frozen product 0f9a544 |
 | P10 | Smaller diagnostics described below | Baseline and quota |
 | P9 | Music profiles collected; synthetic film preferences blocked by Gemma 503 | Service availability; no repeated busy probes |
 | H2 | Compare no/manual/source-grounded themes; source prep complete, C extraction blocked by 503 | Eight valid reviewed lines, source freeze and fresh paired cohorts |
@@ -105,7 +109,7 @@ Use vibe-dev and a separate run per switch. Retain the previously specified late
 
 ## Freeze and final evaluation
 
-After selecting winners on development data, make the winning switches defaults and write their ADRs. Run `--set vibe-test --label final` once. Report Hit@15, Recall@15, NDCG@15, artist coverage, qualified judge score (if retained), completion and all guardrails in README, model card and system card. If configuration changes afterwards, report both final runs. Never tune on test results.
+Completed December 3 under an explicit owner decision to skip the new integrated dev baseline: P7 evaluated frozen product `0f9a544` once, with ten tracks and LLM film/scene-fit scores. Results and protocol deviations are in the [final report](evaluations/2026-12-03-p7-final.md). Historical @15 development results and Gemma scores are not interchangeable with these @10 exploratory scores. No new freeze experiment or rerun is pending. Any future product experiment needs a new protocol and independent evaluation data; never tune on the consumed test set.
 
 ## Smaller diagnostics (P10)
 

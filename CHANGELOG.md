@@ -7,6 +7,12 @@ All notable changes to Afterimage (formerly Score of You). Format follows [Keep 
 
 ## [Unreleased]
 
+### December 3 — P7 final evaluation recorded
+
+- Published aggregate-only final results for product `0f9a544`: 9/9 complete ten-track playlists and valid judge outputs; film/scene fit 3.86/3.21 of 5, generation mean/median/P90 37.91/33.80/114.18 seconds.
+- Documented two per-item recency failures, synthetic scene assignment, skipped integrated dev baseline and uncalibrated same-family judge limitations. No matched quality lift or all-guardrails pass is claimed.
+- Updated evaluation/status/cards and closed P7 in the roadmap. Detailed playlists, scores and collected data remain local; product code and README are unchanged.
+
 ### December 3 — own-key link in the header, lyric checks in the live steps
 
 - The live steps (and "How the agent built this") now show each lyric check that found lyrics, as "Reading the lyrics of <song>". Before, these checks ran without a line on screen.
